@@ -27,6 +27,5 @@ private:
 	int m_facingDirection = 1; // プレイヤーが向いている方向（右が1、左が-1）
 	bool m_isParrying = false; // 現在弾き中かどうか
 	int m_parryTimer = 0; // 弾き状態の残りフレーム数
-	bool m_parryButtonDown = false; // 前フレームで弾きボタンが押されていたか
 	int m_playerGraph = -1;
 };

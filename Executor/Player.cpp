@@ -10,7 +10,6 @@ namespace
 	constexpr float kMaxMoveSpeed = 5.0f; // プレイヤーの横移動の最高速度
 	constexpr float kMoveResponse = 0.2f; // 現在速度を目標速度へ近づける割合
 	constexpr int kPlayerHalfSize = 25;
-	constexpr float kDeadZone = 0.1f;
 	constexpr int kParryDuration = 8; // 弾き状態を維持するフレーム数
 	constexpr float kParryRadius = 40.0f; // 弾き判定の半径
 	constexpr float kParryOffset = 45.0f; // プレイヤー中心から前方へずらす距離
@@ -27,7 +26,6 @@ void Player::Init()
 	m_facingDirection = 1;
 	m_isParrying = false;
 	m_parryTimer = 0;
-	m_parryButtonDown = false;
 
 	m_playerGraph = LoadGraph("sozai/image/player2.png");
 }
@@ -72,6 +70,45 @@ void Player::Update(Input& input)
 	if (stickX != 0.0f)
 	{
 		moveInputX = stickX;
+	}
+
+
+	//入力の向きにプレイヤーの向きを合わせる
+	if (moveInputX > 0.0f)
+	{
+		m_facingDirection = 1;
+	}
+	else if (moveInputX < 0.0f)
+	{
+		m_facingDirection = -1;
+	}
+
+	//スティックの傾きに応じた目標速度を計算する
+	float targetVelocityX = moveInputX * kMaxMoveSpeed;
+
+	//現在の速度を目標速度へ徐々に近づける
+	m_playerVelocityX += (targetVelocityX - m_playerVelocityX) * kMoveResponse;
+
+	//速度をプレイヤーのX座標へ反映する
+	m_playerX += m_playerVelocityX;
+
+	if (input.IsTriggered("jump"))
+	{
+		m_playerVelocityY = -10.0f;
+	}
+
+	m_playerVelocityY += kGravity;
+	m_playerY += static_cast<int>(m_playerVelocityY);
+
+	//床の高さ＝画面の下端からプレイヤーの半分の大きさだけ上
+	const auto& wsize =
+		Application::GetInstance().GetWindowSize();
+	const float floorY = static_cast<float>(wsize.h -
+		kPlayerHalfSize);
+	if (m_playerY >= floorY)
+	{
+		m_playerY = static_cast<int>(floorY);
+		m_playerVelocityY = 0.0f;
 	}
 }
 
