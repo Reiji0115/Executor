@@ -40,10 +40,10 @@ void GameScene::Update(Input& input)
 	}
 
 	++frame_;
-	player_->Update();
+	player_->Update(input);
 
 	if (parrySucceeded_) {
-		if (parrySuccesFrame_ <= 0) {
+		if (--parrySuccesFrame_ <= 0) {
 			parrySucceeded_ = false;
 		}
 	}

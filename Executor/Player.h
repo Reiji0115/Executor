@@ -1,12 +1,15 @@
 #pragma once
 #include"Actor.h"
 #include"Collision.h"
+
+class Input;
+
 class Player : public Actor
 {
 public:
 	void Init() override;
 	void End() override;
-	void Update()override;
+	void Update(Input& input)override;
 	void Draw()override;
 
 	int GetX() const;

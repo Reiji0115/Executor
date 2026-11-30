@@ -1,8 +1,11 @@
 #include<DxLib.h>
 #include<array>
+#include<cmath>
 #include"Input.h"
 
 constexpr int key_state_size = 256;//GetHitKeyStateAllが要求する配列のサイズ
+constexpr float analog_max = 1000.0f;//GetJoypadAnalogInputが返す値の最大
+constexpr float stick_dead_zone = 0.1f;//これ未満の傾きは「倒していない」とみなす
 
 Input::Input()
 {
@@ -71,6 +74,16 @@ void Input::Update()
 		}
 		currentInput_[name] = pressed;
 	}
+
+	//左スティックの傾きを-1.0~1.0に変換する
+	int analogX = 0;
+	int analogY = 0;
+	GetJoypadAnalogInput(&analogX, &analogY, DX_INPUT_PAD1);
+	leftStickX_ = static_cast<float>(analogX) / analog_max;
+	//スティックは手を放しても完全に0に戻らないことがあるため、小さい傾きは無視する
+	if (std::abs(leftStickX_) < stick_dead_zone) {
+		leftStickX_ = 0.0f;
+	}
 }
 
 bool Input::IsPressed(const std::string& code)const
@@ -90,4 +103,9 @@ bool Input::IsTriggered(const std::string& code)const
 	}
 	//「今押されている」かつ「前のフレームでは押されていなかった」＝押した瞬間
 	return currentInput_.at(code) && !lastInput_.at(code);
+}
+
+float Input::GetLeftStickX() const
+{
+	return leftStickX_;
 }

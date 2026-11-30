@@ -2,6 +2,7 @@
 #include<cmath>
 #include"Player.h"
 #include"Application.h"
+#include"Input.h"
 
 namespace
 {
@@ -34,23 +35,11 @@ void Player::Init()
 void Player::End()
 {
 }
-void Player::Update()
+void Player::Update(Input& input)
 {
-	int padInput = GetJoypadInputState(DX_INPUT_PAD1); // コントローラーのボタン入力状態
-
-	int analogX = 0; // 左スティックのX方向の入力値
-	int analogY = 0; // 左スティックのY方向の入力値
-
-	GetJoypadAnalogInput(&analogX, &analogY, DX_INPUT_PAD1);
-
-	const bool keyboardParryButtonDown =
-		CheckHitKey(KEY_INPUT_Z) == 1; // Zキーが押されているか
-	const bool padParryButtonDown =
-		(padInput & PAD_INPUT_1) != 0; // パッドAボタンが押されているか
-	const bool parryButtonDown =
-		keyboardParryButtonDown || padParryButtonDown; // 弾きボタンの統合入力
-
-	if (parryButtonDown && !m_parryButtonDown)
+	//弾きボタンを押した瞬間に弾き状態にする
+	//(押しっぱなしで弾き続けられないよう、IsPressedではなくIsTriggeredを使う)
+	if (input.IsTriggered("parry"))
 	{
 		m_isParrying = true;
 		m_parryTimer = kParryDuration;
@@ -65,76 +54,24 @@ void Player::Update()
 		m_isParrying = false;
 	}
 
-	m_parryButtonDown = parryButtonDown;
+	float moveInputX = 0.0f;//横方向の入力値(-1.0～1.0)
 
-	float moveInputX = 0.0f; // キーボードとパッドを統合した横方向の入力値
-
-	// キーボード入力を確認する
-	if (CheckHitKey(KEY_INPUT_LEFT) == 1)
+	//キーボードの矢印キー・パッドの十字キー(どちらもInputが"left""right"にまとめてくれる)
+	if (input.IsPressed("left"))
 	{
 		moveInputX -= 1.0f;
 	}
-
-	if (CheckHitKey(KEY_INPUT_RIGHT) == 1)
+	if (input.IsPressed("right"))
 	{
 		moveInputX += 1.0f;
 	}
 
-	// コントローラーの十字キー入力を確認する
-	if (padInput & PAD_INPUT_LEFT)
-	{
-		moveInputX = -1.0f;
-	}
-
-	if (padInput & PAD_INPUT_RIGHT)
-	{
-		moveInputX = 1.0f;
-	}
-
-	// 左スティックの入力値を-1.0～1.0に変換する
-	float stickX = static_cast<float>(analogX) / 1000.0f; // 左スティックのX方向入力
-
-	// スティックが十分に倒されている場合は、スティック入力を使用する
-	if (std::abs(stickX) >= kDeadZone)
+	//スティックが倒されている場合は、スティック入力を優先する
+	//(デッドゾーンの処理はInput側で済んでいるので、0かどうかを見るだけでよい)
+	const float stickX = input.GetLeftStickX();
+	if (stickX != 0.0f)
 	{
 		moveInputX = stickX;
-	}
-
-	if (moveInputX > 0.0f)
-	{
-		m_facingDirection = 1;
-	}
-	else if (moveInputX < 0.0f)
-	{
-		m_facingDirection = -1;
-	}
-
-	// 統合した入力値を速度に反映する
-	// スティックの傾きに応じた目標速度を計算する
-	float targetVelocityX = moveInputX * kMaxMoveSpeed; // スティック入力から計算した目標速度
-
-	// 現在の速度を目標速度へ徐々に近づける
-	m_playerVelocityX += (targetVelocityX - m_playerVelocityX) * kMoveResponse;
-
-	// 速度をプレイヤーのX座標へ反映する
-	m_playerX += m_playerVelocityX;
-
-	if (CheckHitKey(KEY_INPUT_SPACE) == 1)
-	{
-		m_playerVelocityY = -10.0f;
-	}
-
-	m_playerVelocityY += kGravity;
-	m_playerY += static_cast<int>(m_playerVelocityY);
-
-	const auto& wsize =
-		Application::GetInstance().GetWindowSize();
-	const float floorY = static_cast<float>(wsize.h -
-		kPlayerHalfSize);
-	if (m_playerY >= floorY)
-	{
-		m_playerY = static_cast<int>(floorY);
-		m_playerVelocityY = 0.0f;
 	}
 }
 

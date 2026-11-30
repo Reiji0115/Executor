@@ -31,6 +31,7 @@ private:
 	InputTable_t inputTable_;//論理名→実際のキー・ボタンの対応表
 	std::map<std::string, bool> currentInput_;//今フレームの入力
 	std::map<std::string, bool> lastInput_;//前フレームの入力
+	float leftStickX_ = 0.0f;//左スティックの横の傾き(-1.0~1.0、デッドゾーン内は0)
 public:
 	Input();
 
@@ -52,4 +53,10 @@ public:
 	/// <param name="code">入力の論理名</param>
 	/// <returns>true:押した瞬間 / false:押してないor押しっぱなし</returns>
 	bool IsTriggered(const std::string& code)const;
+
+	/// <summary>
+	/// 左スティックの横の傾きを返す
+	/// </summary>
+	/// <returns>-1.0(左いっぱい)～1.0(右いっぱい)。デッドゾーン内なら0</returns>
+	float GetLeftStickX()const;
 };
