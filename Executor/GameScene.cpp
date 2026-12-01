@@ -48,7 +48,7 @@ void GameScene::Update(Input& input)
 		}
 	}
 
-	if (player_->IsParrying() && !parrySucceeded_) {
+	if (player_->IsJustGuarding() && !parrySucceeded_) {
 		const Circle parryCircle = player_->GetParryCollision();//プレイヤーの前方にある弾き判定
 		if (Collision::IsCircleHit(parryCircle, bossAttack_)) {
 			parrySucceeded_ = true;

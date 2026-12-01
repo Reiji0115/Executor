@@ -4,28 +4,63 @@
 
 class Input;
 
+/// <summary>
+/// プレイヤー
+/// 通常攻撃は持たず、移動・ジャンプ・弾き(ジャストガード/通常ガード)で戦う
+/// </summary>
 class Player : public Actor
 {
 public:
-	void Init() override;
-	void End() override;
+	float m_playerX = 0.0f;//プレイヤーのX座標
+	float m_playerY = 0.0f;//プレイヤーのY座標
+	float m_playerVelocityX = 0.0f;//プレイヤーのX方向の速度
+	float m_playerVelocityY = 0.0f;//プレイヤーのY方向の速度
+	float m_facingDirection = 1;//プレイヤーが向いている方向(右が1、左が-1)
+	int m_playerGraph = -1;//プレイヤーの画像反d載る
+	bool isGround_ = false;//床に立っているか
+	int frame_ = 0;//状態ごとのフレームカウンタ
+
+	//「Playerのメンバ関数で、引数がInput&、戻り値がvoid」の関数をさすポインタの型
+	using UpdateFunc_t = void (Player::*)(Input&);
+	UpdateFunc_t update_ = &Player::NormalUpdate;//今の状態の更新関数をさすポインタ
+
+	/// <summary>
+	/// 通常状態(普通に動ける。弾きボタンでジャストガードへ)
+	/// </summary>
+	void NormalUpdate(Input& input);
+
+	/// <summary>
+	/// ジャストガード受付中(弾きボタンを押した直後の数フレーム)
+	/// </summary>
+	void JustGuardUpdate(Input& input);
+
+	/// <summary>
+	/// 通常ガード中(ジャスト受付が終わっても弾きボタンを押し続けている)
+	/// </summary>
+	void GuardUpdate(Input& input);
+	
+	/// <summary>
+	/// 移動・ジャンプ・重力・床の処理(どの状態でも共通)
+	/// </summary>
+	/// <param name="input">入力情報</param>
+	/// <param name="speedRate">最高速度に掛ける倍率(ガード中は遅くするため)</param>
+	void Move(Input& input, float speedRate);
+public:
+	void Init()override;
+	void End()override;
 	void Update(Input& input)override;
 	void Draw()override;
+	
+	int GetX()const;
+	int GetY()const;
 
-	int GetX() const;
-	int GetY() const;
+	/// <summary>
+	/// ジャストガード受付中か？
+	/// </summary>
+	/// <returns>true:ジャストガード受付中 / false:受付中ではない</returns>
+	bool IsJustGuarding()const;
+	bool IsGuarding()const;
 
-	bool IsParrying() const; // 弾き中かどうかを返す
-	Circle GetParryCollision()const; // 弾き用の円を返す
-	float GetParryRadius() const; // 弾き判定の半径を返す
-
-private:
-	float m_playerX = 0.0f; // プレイヤーのX座標
-	float m_playerY = 0.0f; // プレイヤーのY座標
-	float m_playerVelocityX = 0.0f; // プレイヤーのX方向の速度
-	float m_playerVelocityY = 0.0f; // プレイヤーのY方向の速度
-	int m_facingDirection = 1; // プレイヤーが向いている方向（右が1、左が-1）
-	bool m_isParrying = false; // 現在弾き中かどうか
-	int m_parryTimer = 0; // 弾き状態の残りフレーム数
-	int m_playerGraph = -1;
+	Circle GetParryCollision()const;//弾き用の円を返す
+	float GetParryRadius()const;//弾き判定の半径を返す
 };

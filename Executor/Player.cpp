@@ -6,52 +6,52 @@
 
 namespace
 {
-	constexpr float kGravity = 0.5f;
+	constexpr float kGravity = 0.5f;//1フレームごとに下向きに加える速度
+	constexpr float kJumpPower = -10.0f; // ジャンプした瞬間の上向きの速度
 	constexpr float kMaxMoveSpeed = 5.0f; // プレイヤーの横移動の最高速度
 	constexpr float kMoveResponse = 0.2f; // 現在速度を目標速度へ近づける割合
+	constexpr float kGuardMoveRate = 0.3f; // ガード中の移動速度の倍率
 	constexpr int kPlayerHalfSize = 25;
-	constexpr int kParryDuration = 8; // 弾き状態を維持するフレーム数
+	constexpr int kJustGuardFrame = 5; // ジャストガード受付中のフレーム数
 	constexpr float kParryRadius = 40.0f; // 弾き判定の半径
 	constexpr float kParryOffset = 45.0f; // プレイヤー中心から前方へずらす距離
 }
 
-void Player::Init()
+void Player::NormalUpdate(Input& input)
 {
-	const auto& wsize =
-		Application::GetInstance().GetWindowSize();
-	m_playerX = static_cast<float>(wsize.w) / 2.0f; //画面の中央にプレイヤーを置く
-	m_playerY = static_cast<float>(wsize.h) / 2.0f;
-	m_playerVelocityX = 0.0f;
-	m_playerVelocityY = 0.0f;
-	m_facingDirection = 1;
-	m_isParrying = false;
-	m_parryTimer = 0;
+	Move(input, 1.0f);
 
-	m_playerGraph = LoadGraph("sozai/image/player2.png");
-}
-
-void Player::End()
-{
-}
-void Player::Update(Input& input)
-{
-	//弾きボタンを押した瞬間に弾き状態にする
-	//(押しっぱなしで弾き続けられないよう、IsPressedではなくIsTriggeredを使う)
+	//弾きボタンを押した瞬間にジャストガード受付状態へ切り替える
 	if (input.IsTriggered("parry"))
 	{
-		m_isParrying = true;
-		m_parryTimer = kParryDuration;
+		update_ = &Player::JustGuardUpdate;//次のフレーム空JustGuardUpdateが呼ばれる
+		frame_ = kJustGuardFrame;
+	}
+}
+
+void Player::JustGuardUpdate(Input& input)
+{
+	Move(input, kGuardMoveRate);
+
+	//受付時間が残っている間は、この状態のアマm
+	if (--frame_ > 0)
+	{
+		return;
 	}
 
-	if (m_parryTimer > 0)
+	//受付時間が終わったとき、ボタンを押し続けていれば通常ガードへ、話していれば通常状態へ
+	if (input.IsPressed("parry"))
 	{
-		--m_parryTimer;
+		update_ = &Player::GuardUpdate;
 	}
 	else
 	{
-		m_isParrying = false;
+		update_ = &Player::NormalUpdate;
 	}
+}
 
+void Player::Move(Input& input, float speedRate)
+{
 	float moveInputX = 0.0f;//横方向の入力値(-1.0～1.0)
 
 	//キーボードの矢印キー・パッドの十字キー(どちらもInputが"left""right"にまとめてくれる)
@@ -72,7 +72,6 @@ void Player::Update(Input& input)
 		moveInputX = stickX;
 	}
 
-
 	//入力の向きにプレイヤーの向きを合わせる
 	if (moveInputX > 0.0f)
 	{
@@ -83,8 +82,8 @@ void Player::Update(Input& input)
 		m_facingDirection = -1;
 	}
 
-	//スティックの傾きに応じた目標速度を計算する
-	float targetVelocityX = moveInputX * kMaxMoveSpeed;
+	//スティックの傾きに応じた目標速度を計算する(ガード中はspeedRateで遅くなる)
+	float targetVelocityX = moveInputX * kMaxMoveSpeed * speedRate;
 
 	//現在の速度を目標速度へ徐々に近づける
 	m_playerVelocityX += (targetVelocityX - m_playerVelocityX) * kMoveResponse;
@@ -92,24 +91,54 @@ void Player::Update(Input& input)
 	//速度をプレイヤーのX座標へ反映する
 	m_playerX += m_playerVelocityX;
 
-	if (input.IsTriggered("jump"))
+	//空中ジャンプを防ぐため、床に立っている時だけジャンプできるようにする
+	if (isGround_ && input.IsTriggered("jump"))
 	{
-		m_playerVelocityY = -10.0f;
+		m_playerVelocityY = kJumpPower;
 	}
 
 	m_playerVelocityY += kGravity;
-	m_playerY += static_cast<int>(m_playerVelocityY);
+	m_playerY += m_playerVelocityY;
 
-	//床の高さ＝画面の下端からプレイヤーの半分の大きさだけ上
+	//床の高さ=画面のした恥からプレイヤーの半分の大きさだけ上
 	const auto& wsize =
 		Application::GetInstance().GetWindowSize();
-	const float floorY = static_cast<float>(wsize.h -
-		kPlayerHalfSize);
+	const float floorY = static_cast<float>(wsize.h - kPlayerHalfSize);
 	if (m_playerY >= floorY)
 	{
-		m_playerY = static_cast<int>(floorY);
+		m_playerY = floorY;
 		m_playerVelocityY = 0.0f;
+		isGround_ = true;
 	}
+	else
+	{
+		isGround_ = false;
+	}
+}
+
+void Player::Init()
+{
+	const auto& wsize =
+		Application::GetInstance().GetWindowSize();
+	m_playerX = static_cast<float>(wsize.w) / 2.0f; //画面の中央にプレイヤーを置く
+	m_playerY = static_cast<float>(wsize.h) / 2.0f;
+	m_playerVelocityX = 0.0f;
+	m_playerVelocityY = 0.0f;
+	m_facingDirection = 1;
+	isGround_ = false;
+	frame_ = 0;
+	update_ = &Player::NormalUpdate;//最初は通常状態から
+	
+	m_playerGraph = LoadGraph("sozai/image/player2.png");
+}
+
+void Player::End()
+{
+}
+void Player::Update(Input& input)
+{
+	//update_がさしている「今の状態の関数」を呼ぶ
+	(this->*update_)(input);
 }
 
 void Player::Draw()
@@ -136,15 +165,22 @@ void Player::Draw()
 			TRUE);
 	}
 
-	const Circle parryCircle = GetParryCollision(); // 前方にあるパリィ判定
-	const int parryColor = m_isParrying
-		? GetColor(0, 255, 255)
-		: GetColor(100, 100, 100); // パリィ中かどうかによる判定表示色
+	//弾き判定の表示色を状態ごとに変える
+	unsigned int parryColor = GetColor(100, 100, 100); // 通常状態の色:灰色
+	if (IsJustGuarding())
+	{
+		parryColor = GetColor(0, 255, 255); // ジャストガード受付中の色:水色
+	}
+	else if (update_ == &Player::GuardUpdate)
+	{
+		parryColor = GetColor(0, 100, 255); // 通常ガード中の色:青
+	}
 
+	const Circle parryCollision = GetParryCollision();//前方にあるパリィ判定
 	DrawCircle(
-		static_cast<int>(parryCircle.x),
-		static_cast<int>(parryCircle.y),
-		static_cast<int>(GetParryRadius()),
+		static_cast<int>(parryCollision.x),
+		static_cast<int>(parryCollision.y),
+		static_cast<int>(parryCollision.radius),
 		parryColor,
 		FALSE);
 }
@@ -159,9 +195,15 @@ int Player::GetY() const
 	return static_cast<int>(m_playerY);
 }
 
-bool Player::IsParrying() const
+bool Player::IsJustGuarding() const
 {
-	return m_isParrying;
+	//update_が「JustGuardUpdate住所」を指していれば、ジャストガード受付中
+	return update_ == &Player::JustGuardUpdate;
+}
+
+bool Player::IsGuarding() const
+{
+	return update_ == &Player::GuardUpdate;
 }
 
 Circle Player::GetParryCollision() const
