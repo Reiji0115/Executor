@@ -1,27 +1,4 @@
-﻿  GameScene.cpp
-C:\Users\EgamiReiji\Documents\GitHub\Executor\Executor\GameScene.cpp(1,1): warning C4819: ファイルは、現在のコード ページ (932) で表示できない文字を含んでいます。データの損失を防ぐために、ファイルを Unicode 形式で保存してください。
-C:\Users\EgamiReiji\Documents\GitHub\Executor\Executor\GameScene.h(1,1): warning C4819: ファイルは、現在のコード ページ (932) で表示できない文字を含んでいます。データの損失を防ぐために、ファイルを Unicode 形式で保存してください。
-  (ソース ファイル 'GameScene.cpp' をコンパイルしています)
-  
-C:\Users\EgamiReiji\Documents\GitHub\Executor\Executor\Scene.h(1,1): warning C4819: ファイルは、現在のコード ページ (932) で表示できない文字を含んでいます。データの損失を防ぐために、ファイルを Unicode 形式で保存してください。
-  (ソース ファイル 'GameScene.cpp' をコンパイルしています)
-  
-C:\Users\EgamiReiji\Documents\GitHub\Executor\Executor\GameOverScene.h(1,1): warning C4819: ファイルは、現在のコード ページ (932) で表示できない文字を含んでいます。データの損失を防ぐために、ファイルを Unicode 形式で保存してください。
-  (ソース ファイル 'GameScene.cpp' をコンパイルしています)
-  
-C:\Users\EgamiReiji\Documents\GitHub\Executor\Executor\SceneController.h(1,1): warning C4819: ファイルは、現在のコード ページ (932) で表示できない文字を含んでいます。データの損失を防ぐために、ファイルを Unicode 形式で保存してください。
-  (ソース ファイル 'GameScene.cpp' をコンパイルしています)
-  
-C:\Users\EgamiReiji\Documents\GitHub\Executor\Executor\Input.h(1,1): warning C4819: ファイルは、現在のコード ページ (932) で表示できない文字を含んでいます。データの損失を防ぐために、ファイルを Unicode 形式で保存してください。
-  (ソース ファイル 'GameScene.cpp' をコンパイルしています)
-  
-C:\Users\EgamiReiji\Documents\GitHub\Executor\Executor\Player.h(1,1): warning C4819: ファイルは、現在のコード ページ (932) で表示できない文字を含んでいます。データの損失を防ぐために、ファイルを Unicode 形式で保存してください。
-  (ソース ファイル 'GameScene.cpp' をコンパイルしています)
-  
-C:\Users\EgamiReiji\Documents\GitHub\Executor\Executor\Application.h(1,1): warning C4819: ファイルは、現在のコード ページ (932) で表示できない文字を含んでいます。データの損失を防ぐために、ファイルを Unicode 形式で保存してください。
-  (ソース ファイル 'GameScene.cpp' をコンパイルしています)
-  
-  Player.cpp
+﻿  Player.cpp
 C:\Users\EgamiReiji\Documents\GitHub\Executor\Executor\Player.cpp(1,1): warning C4819: ファイルは、現在のコード ページ (932) で表示できない文字を含んでいます。データの損失を防ぐために、ファイルを Unicode 形式で保存してください。
 C:\Users\EgamiReiji\Documents\GitHub\Executor\Executor\Player.h(1,1): warning C4819: ファイルは、現在のコード ページ (932) で表示できない文字を含んでいます。データの損失を防ぐために、ファイルを Unicode 形式で保存してください。
   (ソース ファイル 'Player.cpp' をコンパイルしています)
@@ -32,5 +9,4 @@ C:\Users\EgamiReiji\Documents\GitHub\Executor\Executor\Application.h(1,1): warni
 C:\Users\EgamiReiji\Documents\GitHub\Executor\Executor\Input.h(1,1): warning C4819: ファイルは、現在のコード ページ (932) で表示できない文字を含んでいます。データの損失を防ぐために、ファイルを Unicode 形式で保存してください。
   (ソース ファイル 'Player.cpp' をコンパイルしています)
   
-  コードを生成中...
   Executor.vcxproj -> C:\Users\EgamiReiji\Documents\GitHub\Executor\Executor\x64\Debug\Executor.exe
