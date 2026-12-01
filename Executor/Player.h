@@ -10,13 +10,13 @@ class Input;
 /// </summary>
 class Player : public Actor
 {
-public:
+private:
 	float m_playerX = 0.0f;//プレイヤーのX座標
 	float m_playerY = 0.0f;//プレイヤーのY座標
 	float m_playerVelocityX = 0.0f;//プレイヤーのX方向の速度
 	float m_playerVelocityY = 0.0f;//プレイヤーのY方向の速度
-	float m_facingDirection = 1;//プレイヤーが向いている方向(右が1、左が-1)
-	int m_playerGraph = -1;//プレイヤーの画像反d載る
+	int m_facingDirection = 1;//プレイヤーが向いている方向(右が1、左が-1)
+	int m_playerGraph = -1;//プレイヤーの画像ハンドル
 	bool isGround_ = false;//床に立っているか
 	int frame_ = 0;//状態ごとのフレームカウンタ
 

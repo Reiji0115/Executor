@@ -12,7 +12,7 @@ namespace
 	constexpr float kMoveResponse = 0.2f; // 現在速度を目標速度へ近づける割合
 	constexpr float kGuardMoveRate = 0.3f; // ガード中の移動速度の倍率
 	constexpr int kPlayerHalfSize = 25;
-	constexpr int kJustGuardFrame = 5; // ジャストガード受付中のフレーム数
+	constexpr int kJustGuardFrame = 7; // ジャストガード受付中のフレーム数
 	constexpr float kParryRadius = 40.0f; // 弾き判定の半径
 	constexpr float kParryOffset = 45.0f; // プレイヤー中心から前方へずらす距離
 }
@@ -24,7 +24,7 @@ void Player::NormalUpdate(Input& input)
 	//弾きボタンを押した瞬間にジャストガード受付状態へ切り替える
 	if (input.IsTriggered("parry"))
 	{
-		update_ = &Player::JustGuardUpdate;//次のフレーム空JustGuardUpdateが呼ばれる
+		update_ = &Player::JustGuardUpdate;//次のフレームからJustGuardUpdateが呼ばれる
 		frame_ = kJustGuardFrame;
 	}
 }
@@ -33,18 +33,29 @@ void Player::JustGuardUpdate(Input& input)
 {
 	Move(input, kGuardMoveRate);
 
-	//受付時間が残っている間は、この状態のアマm
+	//受付時間が残っている間は、この状態のまま
 	if (--frame_ > 0)
 	{
 		return;
 	}
 
-	//受付時間が終わったとき、ボタンを押し続けていれば通常ガードへ、話していれば通常状態へ
+	//受付時間が終わったとき、ボタンを押し続けていれば通常ガードへ、離していれば通常状態へ
 	if (input.IsPressed("parry"))
 	{
 		update_ = &Player::GuardUpdate;
 	}
 	else
+	{
+		update_ = &Player::NormalUpdate;
+	}
+}
+
+void Player::GuardUpdate(Input& input)
+{
+	Move(input, kGuardMoveRate);
+
+	//ボタンを話したら通常状態へ戻る
+	if (!input.IsPressed("parry"))
 	{
 		update_ = &Player::NormalUpdate;
 	}
@@ -100,7 +111,7 @@ void Player::Move(Input& input, float speedRate)
 	m_playerVelocityY += kGravity;
 	m_playerY += m_playerVelocityY;
 
-	//床の高さ=画面のした恥からプレイヤーの半分の大きさだけ上
+	//床の高さ=画面の下端からプレイヤーの半分の大きさだけ上
 	const auto& wsize =
 		Application::GetInstance().GetWindowSize();
 	const float floorY = static_cast<float>(wsize.h - kPlayerHalfSize);
@@ -171,7 +182,7 @@ void Player::Draw()
 	{
 		parryColor = GetColor(0, 255, 255); // ジャストガード受付中の色:水色
 	}
-	else if (update_ == &Player::GuardUpdate)
+	else if (IsGuarding())
 	{
 		parryColor = GetColor(0, 100, 255); // 通常ガード中の色:青
 	}
