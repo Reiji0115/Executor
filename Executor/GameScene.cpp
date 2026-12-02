@@ -43,7 +43,7 @@ void GameScene::Update(Input& input)
 	player_->Update(input);
 
 	if (parrySucceeded_) {
-		if (--parrySuccesFrame_ <= 0) {
+		if (--parrySuccessFrame_ <= 0) {
 			parrySucceeded_ = false;
 		}
 	}
@@ -52,7 +52,7 @@ void GameScene::Update(Input& input)
 		const Circle parryCircle = player_->GetParryCollision();//プレイヤーの前方にある弾き判定
 		if (Collision::IsCircleHit(parryCircle, bossAttack_)) {
 			parrySucceeded_ = true;
-			parrySuccesFrame_ = parry_success_frame;
+			parrySuccessFrame_ = parry_success_frame;
 		}
 	}
 }

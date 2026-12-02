@@ -4,18 +4,15 @@
 #include"Application.h"
 #include"Input.h"
 
-namespace
-{
-	constexpr float kGravity = 0.5f;//1フレームごとに下向きに加える速度
-	constexpr float kJumpPower = -10.0f; // ジャンプした瞬間の上向きの速度
-	constexpr float kMaxMoveSpeed = 5.0f; // プレイヤーの横移動の最高速度
-	constexpr float kMoveResponse = 0.2f; // 現在速度を目標速度へ近づける割合
-	constexpr float kGuardMoveRate = 0.3f; // ガード中の移動速度の倍率
-	constexpr int kPlayerHalfSize = 25;
-	constexpr int kJustGuardFrame = 7; // ジャストガード受付中のフレーム数
-	constexpr float kParryRadius = 40.0f; // 弾き判定の半径
-	constexpr float kParryOffset = 45.0f; // プレイヤー中心から前方へずらす距離
-}
+	constexpr float gravity = 0.5f;//1フレームごとに下向きに加える速度
+	constexpr float jump_power = -10.0f;//ジャンプした瞬間の上向きの速度
+	constexpr float max_move_speed = 5.0f;//プレイヤーの横移動の最高速度
+	constexpr float move_response = 0.2f;//現在速度を目標速度へ近づける割合
+	constexpr float guard_move_rate = 0.3f;//ガード中の移動速度の倍率
+	constexpr int player_half_size = 25;//playerの描画サイズの半分
+	constexpr int just_guard_frame = 7;//ジャストガード受付中のフレーム数
+	constexpr float parry_radius = 40.0f;//弾き判定の半径
+	constexpr float parry_offset = 45.0f;//プレイヤー中心から前方へずらす距離
 
 void Player::NormalUpdate(Input& input)
 {
@@ -25,13 +22,13 @@ void Player::NormalUpdate(Input& input)
 	if (input.IsTriggered("parry"))
 	{
 		update_ = &Player::JustGuardUpdate;//次のフレームからJustGuardUpdateが呼ばれる
-		frame_ = kJustGuardFrame;
+		frame_ = just_guard_frame;
 	}
 }
 
 void Player::JustGuardUpdate(Input& input)
 {
-	Move(input, kGuardMoveRate);
+	Move(input, guard_move_rate);
 
 	//受付時間が残っている間は、この状態のまま
 	if (--frame_ > 0)
@@ -52,7 +49,7 @@ void Player::JustGuardUpdate(Input& input)
 
 void Player::GuardUpdate(Input& input)
 {
-	Move(input, kGuardMoveRate);
+	Move(input, guard_move_rate);
 
 	//ボタンを話したら通常状態へ戻る
 	if (!input.IsPressed("parry"))
@@ -86,39 +83,39 @@ void Player::Move(Input& input, float speedRate)
 	//入力の向きにプレイヤーの向きを合わせる
 	if (moveInputX > 0.0f)
 	{
-		m_facingDirection = 1;
+		facingDir_ = 1;
 	}
 	else if (moveInputX < 0.0f)
 	{
-		m_facingDirection = -1;
+		facingDir_ = -1;
 	}
 
 	//スティックの傾きに応じた目標速度を計算する(ガード中はspeedRateで遅くなる)
-	float targetVelocityX = moveInputX * kMaxMoveSpeed * speedRate;
+	float targetVelocityX = moveInputX * max_move_speed * speedRate;
 
 	//現在の速度を目標速度へ徐々に近づける
-	m_playerVelocityX += (targetVelocityX - m_playerVelocityX) * kMoveResponse;
+	velX_ += (targetVelocityX - velX_) * move_response;
 
 	//速度をプレイヤーのX座標へ反映する
-	m_playerX += m_playerVelocityX;
+	posX_ += velX_;
 
 	//空中ジャンプを防ぐため、床に立っている時だけジャンプできるようにする
 	if (isGround_ && input.IsTriggered("jump"))
 	{
-		m_playerVelocityY = kJumpPower;
+		velY_ = jump_power;
 	}
 
-	m_playerVelocityY += kGravity;
-	m_playerY += m_playerVelocityY;
+	velY_ += gravity;
+	posY_ += velY_;
 
 	//床の高さ=画面の下端からプレイヤーの半分の大きさだけ上
 	const auto& wsize =
 		Application::GetInstance().GetWindowSize();
-	const float floorY = static_cast<float>(wsize.h - kPlayerHalfSize);
-	if (m_playerY >= floorY)
+	const float floorY = static_cast<float>(wsize.h - player_half_size);
+	if (posY_ >= floorY)
 	{
-		m_playerY = floorY;
-		m_playerVelocityY = 0.0f;
+		posY_ = floorY;
+		velY_ = 0.0f;
 		isGround_ = true;
 	}
 	else
@@ -131,16 +128,16 @@ void Player::Init()
 {
 	const auto& wsize =
 		Application::GetInstance().GetWindowSize();
-	m_playerX = static_cast<float>(wsize.w) / 2.0f; //画面の中央にプレイヤーを置く
-	m_playerY = static_cast<float>(wsize.h) / 2.0f;
-	m_playerVelocityX = 0.0f;
-	m_playerVelocityY = 0.0f;
-	m_facingDirection = 1;
+	posX_ = static_cast<float>(wsize.w) / 2.0f; //画面の中央にプレイヤーを置く
+	posY_ = static_cast<float>(wsize.h) / 2.0f;
+	velX_ = 0.0f;
+	velY_ = 0.0f;
+	facingDir_ = 1;
 	isGround_ = false;
 	frame_ = 0;
 	update_ = &Player::NormalUpdate;//最初は通常状態から
 	
-	m_playerGraph = LoadGraph("sozai/image/player2.png");
+	handle_ = LoadGraph("sozai/image/player2.png");
 }
 
 void Player::End()
@@ -154,13 +151,13 @@ void Player::Update(Input& input)
 
 void Player::Draw()
 {
-	if (m_playerGraph == -1)
+	if (handle_ == -1)
 	{
 		DrawBox(
-			static_cast<int>(m_playerX) - kPlayerHalfSize,
-			static_cast<int>(m_playerY) - kPlayerHalfSize,
-			static_cast<int>(m_playerX) + kPlayerHalfSize,
-			static_cast<int>(m_playerY) + kPlayerHalfSize,
+			static_cast<int>(posX_) - player_half_size,
+			static_cast<int>(posY_) - player_half_size,
+			static_cast<int>(posX_) + player_half_size,
+			static_cast<int>(posY_) + player_half_size,
 			GetColor(255, 0, 0),
 			TRUE);
 	}
@@ -168,11 +165,11 @@ void Player::Draw()
 	{
 		// プレイヤーの画像を描画
 		DrawExtendGraph(
-			static_cast<int>(m_playerX) - kPlayerHalfSize,
-			static_cast<int>(m_playerY) - kPlayerHalfSize,
-			static_cast<int>(m_playerX) + kPlayerHalfSize,
-			static_cast<int>(m_playerY) + kPlayerHalfSize,
-			m_playerGraph,
+			static_cast<int>(posX_) - player_half_size,
+			static_cast<int>(posY_) - player_half_size,
+			static_cast<int>(posX_) + player_half_size,
+			static_cast<int>(posY_) + player_half_size,
+			handle_,
 			TRUE);
 	}
 
@@ -198,12 +195,12 @@ void Player::Draw()
 
 int Player::GetX() const
 {
-	return static_cast<int>(m_playerX);
+	return static_cast<int>(posX_);
 }
 
 int Player::GetY() const
 {
-	return static_cast<int>(m_playerY);
+	return static_cast<int>(posY_);
 }
 
 bool Player::IsJustGuarding() const
@@ -221,15 +218,15 @@ Circle Player::GetParryCollision() const
 {
 	Circle parryCollision; // プレイヤーの弾き判定
 
-	parryCollision.x = m_playerX; // 円の中心のX座標を設定
-	parryCollision.y = m_playerY; // 円の中心のY座標を設定
-	parryCollision.x += kParryOffset * m_facingDirection; // プレイヤーの前方へ判定を移動
-	parryCollision.radius = kParryRadius; // 円の半径を設定
+	parryCollision.x = posX_; // 円の中心のX座標を設定
+	parryCollision.y = posY_; // 円の中心のY座標を設定
+	parryCollision.x += parry_offset * facingDir_; // プレイヤーの前方へ判定を移動
+	parryCollision.radius = parry_radius; // 円の半径を設定
 
 	return parryCollision;
 }
 
 float Player::GetParryRadius() const
 {
-	return kParryRadius;
+	return parry_radius;
 }

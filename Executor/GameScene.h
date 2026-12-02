@@ -15,7 +15,7 @@ private:
 	std::shared_ptr<Player>player_; //プレイヤー
 	Circle bossAttack_ = {}; //仮のボス攻撃の円形当たり判定
 	bool parrySucceeded_ = false; //パリィに成功したかどうか
-	int parrySuccesFrame_ = 0; //パリィ成功表示の残りフレーム数
+	int parrySuccessFrame_ = 0; //パリィ成功表示の残りフレーム数
 public:
 	GameScene(SceneController& controller);
 	~GameScene();
