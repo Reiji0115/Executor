@@ -1,18 +1,17 @@
 #include"DxLib.h"
-#include<cmath>
 #include"Player.h"
 #include"Application.h"
 #include"Input.h"
 
-	constexpr float gravity = 0.5f;//1フレームごとに下向きに加える速度
-	constexpr float jump_power = -10.0f;//ジャンプした瞬間の上向きの速度
-	constexpr float max_move_speed = 5.0f;//プレイヤーの横移動の最高速度
-	constexpr float move_response = 0.2f;//現在速度を目標速度へ近づける割合
-	constexpr float guard_move_rate = 0.3f;//ガード中の移動速度の倍率
-	constexpr int player_half_size = 25;//playerの描画サイズの半分
-	constexpr int just_guard_frame = 7;//ジャストガード受付中のフレーム数
-	constexpr float parry_radius = 40.0f;//弾き判定の半径
-	constexpr float parry_offset = 45.0f;//プレイヤー中心から前方へずらす距離
+constexpr float gravity = 0.5f;//1フレームごとに下向きに加える速度
+constexpr float jump_power = -10.0f;//ジャンプした瞬間の上向きの速度
+constexpr float max_move_speed = 5.0f;//プレイヤーの横移動の最高速度
+constexpr float move_response = 0.2f;//現在速度を目標速度へ近づける割合
+constexpr float guard_move_rate = 0.3f;//ガード中の移動速度の倍率
+constexpr int player_half_size = 25;//playerの描画サイズの半分
+constexpr int just_guard_frame = 7;//ジャストガード受付中のフレーム数
+constexpr float parry_radius = 40.0f;//弾き判定の半径
+constexpr float parry_offset = 45.0f;//プレイヤー中心から前方へずらす距離
 
 void Player::NormalUpdate(Input& input)
 {
