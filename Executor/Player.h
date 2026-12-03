@@ -63,4 +63,10 @@ public:
 
 	Circle GetParryCollision()const;//弾き用の円を返す
 	float GetParryRadius()const;//弾き判定の半径を返す
+
+	/// <summary>
+	/// やられ判定(体)の円を返す
+	/// </summary>
+	/// <returns>体の当たり判定の円</returns>
+	Circle GetHitCollision()const;
 };

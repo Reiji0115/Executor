@@ -229,3 +229,9 @@ float Player::GetParryRadius() const
 {
 	return parry_radius;
 }
+
+Circle Player::GetHitCollision() const
+{
+	//体の当たり判定は、描画している四角に大体収まる大きさの円にする
+	return{ posX_,posY_,static_cast<float>(player_half_size) };
+}

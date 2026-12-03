@@ -16,7 +16,7 @@ private:
 	int facingDir_ = -1;//ボスが向いている方向(右が1、左が-1)
 	int frame_ = 0;//状態ごとのフレームカウンタ
 
-	//「Bossのメンバ関数で、引数がInput&、戻り値がvoid」の関数を指すポインタの方
+	//「Bossのメンバ関数で、引数がInput&、戻り値がvoid」の関数を指すポインタの型
 	using UpdateFunc_t = void (Boss::*)(Input&);
 	UpdateFunc_t update_ = &Boss::WaitUpdate;//今の状態の更新関数をさすポインタ
 

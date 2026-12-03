@@ -35,6 +35,7 @@ void GameScene::Update(Input& input)
 
 	++frame_;
 	player_->Update(input);
+	boss_->Update(input);
 
 	if (guardResultFrame_ > 0) {
 		if (--guardResultFrame_ <= 0) {
@@ -64,7 +65,7 @@ void GameScene::Update(Input& input)
 		}
 	}
 	//はじけずに体に当たったら、即ゲームオーバー
-	if (Collision::IsCircleHit(player_->GetParryCollision(), attack)) {
+	if (Collision::IsCircleHit(player_->GetHitCollision(), attack)) {
 		controller_.ChangeScene(std::make_shared<GameOverScene>(controller_));
 		return;//ChangeSceneの後は自分が消えているので、すぐにreturnする
 	}
@@ -89,6 +90,6 @@ void GameScene::Draw()
 		break;
 	}
 
-	player_->Draw();
 	boss_->Draw();
+	player_->Draw();
 }
