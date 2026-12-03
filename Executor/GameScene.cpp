@@ -4,31 +4,25 @@
 #include"SceneController.h"
 #include"Input.h"
 #include"Player.h"
-#include"Application.h"
+#include"Boss.h"
+#include"Collision.h"
 
-constexpr int parry_success_frame = 120;//パリィ成功を表示するフレーム数(約2秒)
-constexpr float boss_attack_radius = 25.0f;//仮のボス攻撃の半径
-constexpr float boss_attack_floor_offset = 40.0f;//仮のボス攻撃の画面下端からの高さ
+constexpr int guard_result_frame = 60;//ガード結果を表示するフレーム数(約1秒)
 
 GameScene::GameScene(SceneController& controller) :
 	Scene(controller),
-	player_(std::make_shared<Player>())
+	player_(std::make_shared<Player>()),
+	boss_(std::make_shared<Boss>())
 {
-	//長い呼び出しを何度も書かないように、一度だけ取り出しておく(読むだけなのでconst auto&)
-	const auto& wsize =
-		Application::GetInstance().GetWindowSize();
-	bossAttack_ = { static_cast<float>(wsize.w) / 2.0f,
-		static_cast<float>(wsize.h) -
-		boss_attack_floor_offset,
-		boss_attack_radius };
-
-	//シーンが作られた＝ゲーム開始なので、ここでプレイヤーを初期化する
+	//シーンが作られた＝ゲーム開始なので、ここで初期化する
 	player_->Init();
+	boss_->Init();
 }
 
 GameScene::~GameScene()
 {
 	player_->End();
+	boss_->End();
 }
 
 void GameScene::Update(Input& input)
@@ -42,18 +36,37 @@ void GameScene::Update(Input& input)
 	++frame_;
 	player_->Update(input);
 
-	if (parrySucceeded_) {
-		if (--parrySuccessFrame_ <= 0) {
-			parrySucceeded_ = false;
+	if (guardResultFrame_ > 0) {
+		if (--guardResultFrame_ <= 0) {
+			guardResult_ = GuardResult::none;
 		}
 	}
 
-	if (player_->IsJustGuarding() && !parrySucceeded_) {
-		const Circle parryCircle = player_->GetParryCollision();//プレイヤーの前方にある弾き判定
-		if (Collision::IsCircleHit(parryCircle, bossAttack_)) {
-			parrySucceeded_ = true;
-			parrySuccessFrame_ = parry_success_frame;
+	//ここから下は、ボスの攻撃判定が出ている時だけ処理する
+	if(!boss_->IsAttacking()) {
+		return;
+	}
+	const Circle attack = boss_->GetAttackCollision();
+
+	//弾き判定に当たっていれば、ガード成功(体より先に調べる)
+	if (Collision::IsCircleHit(player_->GetParryCollision(), attack)) {
+		if (player_->IsJustGuarding()) {
+			guardResult_ = GuardResult::just;
+			guardResultFrame_ = guard_result_frame;
+			boss_->OnAttackBlocked();
+			return;
 		}
+		if (player_->IsGuarding()) {
+			guardResult_ = GuardResult::guard;
+			guardResultFrame_ = guard_result_frame;
+			boss_->OnAttackBlocked();
+			return;
+		}
+	}
+	//はじけずに体に当たったら、即ゲームオーバー
+	if (Collision::IsCircleHit(player_->GetParryCollision(), attack)) {
+		controller_.ChangeScene(std::make_shared<GameOverScene>(controller_));
+		return;//ChangeSceneの後は自分が消えているので、すぐにreturnする
 	}
 }
 
@@ -64,20 +77,18 @@ void GameScene::Draw()
 	DrawFormatString(0, 32, GetColor(255, 255, 255), "X:%d Y:%d", player_->GetX(), player_->GetY());
 	DrawString(0, 48, "Z: Parry  G: GameOver", GetColor(255, 255, 255));
 
-	if (parrySucceeded_) {
-		DrawString(0, 64, "[PARRY SUCCESS]", GetColor(0, 255, 0));
+	switch (guardResult_) {
+	case GuardResult::just:
+		DrawString(0, 64, "[JUST GUARD]", GetColor(0, 255, 255));
+		break;
+	case GuardResult::guard:
+		DrawString(0, 64, "[GUARD]", GetColor(0, 100, 255));
+		break;
+	default:
+
+		break;
 	}
 
-	const unsigned int bossAttackColor =
-		parrySucceeded_ ? GetColor(0, 255, 0) : GetColor(255, 0, 0);//仮攻撃の表示色
-
-	DrawCircle(static_cast<int>(bossAttack_.x),
-		static_cast<int>(bossAttack_.y),
-		static_cast<int>(bossAttack_.radius),
-		bossAttackColor, true);
-	DrawString(static_cast<int>(bossAttack_.x - 45.0f),
-		static_cast<int>(bossAttack_.y - 10.0f),
-		"BOSS ATTACK", GetColor(255, 255, 255));
-
 	player_->Draw();
+	boss_->Draw();
 }
