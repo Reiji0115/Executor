@@ -64,7 +64,7 @@ void GameScene::Update(Input& input)
 			return;
 		}
 	}
-	//はじけずに体に当たったら、即ゲームオーバー
+	//弾けずに体に当たったら、即ゲームオーバー
 	if (Collision::IsCircleHit(player_->GetHitCollision(), attack)) {
 		controller_.ChangeScene(std::make_shared<GameOverScene>(controller_));
 		return;//ChangeSceneの後は自分が消えているので、すぐにreturnする
