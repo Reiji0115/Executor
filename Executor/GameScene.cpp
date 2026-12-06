@@ -12,7 +12,7 @@ constexpr int guard_result_frame = 60;//ガード結果を表示するフレー�
 GameScene::GameScene(SceneController& controller) :
 	Scene(controller),
 	player_(std::make_shared<Player>()),
-	boss_(std::make_shared<Boss>())
+	boss_(std::make_shared<Boss>(player_))
 {
 	//シーンが作られた＝ゲーム開始なので、ここで初期化する
 	player_->Init();

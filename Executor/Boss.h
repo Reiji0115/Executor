@@ -1,8 +1,10 @@
 #pragma once
+#include<memory>
 #include"Actor.h"
 #include"Collision.h"
 
 class Input;
+class Player;
 
 /// <summary>
 /// ボス
@@ -15,6 +17,7 @@ private:
 	float posY_ = 0.0f;//ボスのY座標
 	int facingDir_ = -1;//ボスが向いている方向(右が1、左が-1)
 	int frame_ = 0;//状態ごとのフレームカウンタ
+	std::weak_ptr<Player>player_;//向きを決めるために見るプレイヤー(持ち主ではないのでweak_ptr)
 
 	//「Bossのメンバ関数で、引数がInput&、戻り値がvoid」の関数を指すポインタの型
 	using UpdateFunc_t = void (Boss::*)(Input&);
@@ -40,7 +43,18 @@ private:
 	/// </summary>
 	void RecoverUpdate(Input& input);
 
+	/// <summary>
+	/// プレイヤーがいる方向を向く
+	/// </summary>
+	void FacePlayer();
+
 public:
+	/// <summary>
+	/// コンストラクタ
+	/// </summary>
+	/// <param name="player">向きを決めるために見るプレイヤー</param>
+	Boss(const std::weak_ptr<Player>& player);	
+
 	void Init()override;
 	void End()override;
 	void Update(Input& input)override;

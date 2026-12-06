@@ -1,6 +1,7 @@
 #include<DxLib.h>
 #include"Boss.h"
 #include"Application.h"
+#include"Player.h"
 
 constexpr int wait_frame = 90;//待機する時間
 constexpr int windup_frame = 40;//予備動作の時間(この間に予告を出す)
@@ -13,6 +14,7 @@ constexpr float attack_offset = 100.0f;//ボスの中心から前方へずらす
 
 void Boss::WaitUpdate(Input&)
 {
+	FacePlayer();
 	if (--frame_ > 0) {
 		return;
 	}
@@ -45,6 +47,27 @@ void Boss::RecoverUpdate(Input&)
 	}
 	update_ = &Boss::WaitUpdate;
 	frame_ = wait_frame;
+}
+
+void Boss::FacePlayer()
+{
+	//プレイヤーがもう消えていたら、何もしない
+	if (player_.expired()) {
+		return;
+	}
+	//lock()で一時的にshared_ptrを借りる(使っている間はプレイヤーが消えない)
+	const auto player = player_.lock();
+	if (static_cast<float>(player->GetX()) < posX_) {
+		facingDir_ = -1;//プレイヤーが左にいる
+	}
+	else {
+		facingDir_ = 1;//プレイヤーが右にいる
+	}
+}
+
+Boss::Boss(const std::weak_ptr<Player>& player):
+	player_(player)
+{
 }
 
 void Boss::Init()
