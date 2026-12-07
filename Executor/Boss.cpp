@@ -30,7 +30,7 @@ void Boss::WaitUpdate(Input&)
 	}
 }
 
-void Boss::WalkUpdate(Input& input)
+void Boss::WalkUpdate(Input&)
 {
 	FacePlayer();
 	posX_ += walk_speed * facingDir_;

@@ -26,6 +26,7 @@ bool Application::Init()
 {
 	ChangeWindowMode(true);//ウィンドウモードで起動
 	SetGraphMode(windowSize_.w, windowSize_.h, color_bit_depth);
+	SetWaitVSyncFlag(FALSE);//ScreenFlipでVSyncを待たない(フレームの町はRunの中のwhileだけでやる)
 	SetMainWindowText("Executor");
 	if (DxLib_Init() == -1) {
 		return false;
