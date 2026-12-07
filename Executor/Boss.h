@@ -29,6 +29,11 @@ private:
 	void WaitUpdate(Input& input);
 
 	/// <summary>
+	/// 歩行中(プレイヤーに近づいている)
+	/// </summary>
+	void WalkUpdate(Input& input);
+
+	/// <summary>
 	/// 予備動作中(攻撃の予告を出している)
 	/// </summary>
 	void WindupUpdate(Input& input);
@@ -47,6 +52,12 @@ private:
 	/// プレイヤーがいる方向を向く
 	/// </summary>
 	void FacePlayer();
+
+	/// <summary>
+	/// プレイヤーが攻撃を始める距離にいるか?
+	/// </summary>
+	/// <returns>攻撃を始める距離にいる / false:遠い(またはプレイヤーがいない)</returns>
+	bool IsPlayerInRange()const;
 
 public:
 	/// <summary>

@@ -1,9 +1,10 @@
 #include<DxLib.h>
+#include<cmath>
 #include"Boss.h"
 #include"Application.h"
 #include"Player.h"
 
-constexpr int wait_frame = 90;//待機する時間
+constexpr int wait_frame = 60;//待機する時間
 constexpr int windup_frame = 40;//予備動作の時間(この間に予告を出す)
 constexpr int attack_frame = 10;//攻撃判定が出ている時間
 constexpr int recover_frame = 50;//攻撃後の硬直時間
@@ -11,6 +12,8 @@ constexpr float boss_half_size = 60.0f;//ボスの描画サイズの半分
 constexpr float boss_start_x_rate = 0.75f;//画面の幅に対する、ボスの初期x座標の割合
 constexpr float attack_radius = 50.0f;//攻撃判定の半径
 constexpr float attack_offset = 100.0f;//ボスの中心から前方へずらす距離
+constexpr float walk_speed = 2.0f;//歩く速さ(プレイヤーの最高速度5.0より遅くしときたい)
+constexpr float attack_start_distance = 150.0f;//プレイヤーとの距離がこれ以下になったら攻撃を始める
 
 void Boss::WaitUpdate(Input&)
 {
@@ -18,8 +21,24 @@ void Boss::WaitUpdate(Input&)
 	if (--frame_ > 0) {
 		return;
 	}
-	update_ = &Boss::WindupUpdate;
-	frame_ = windup_frame;
+	if (IsPlayerInRange()) {
+		update_ = &Boss::WindupUpdate;
+		frame_ = windup_frame;
+	}
+	else {
+		update_ = &Boss::WalkUpdate;
+	}
+}
+
+void Boss::WalkUpdate(Input& input)
+{
+	FacePlayer();
+	posX_ += walk_speed * facingDir_;
+	//攻撃が届く距離まで近づいたら、攻撃の準備へ
+	if (IsPlayerInRange()) {
+		update_ = &Boss::WindupUpdate;
+		frame_ = windup_frame;
+	}
 }
 
 void Boss::WindupUpdate(Input&)
@@ -63,6 +82,18 @@ void Boss::FacePlayer()
 	else {
 		facingDir_ = 1;//プレイヤーが右にいる
 	}
+}
+
+bool Boss::IsPlayerInRange() const
+{
+	//プレイヤーがいなければ、攻撃する相手もいない
+	if (player_.expired()) {
+		return false;
+	}
+	const auto player = player_.lock();
+	//ボスとプレイヤーの横方向の距離(左右どちらにいても正の値になるようにabsを使う)
+	const float distance = std::abs(static_cast<float>(player->GetX()) - posX_);
+	return distance <= attack_start_distance;
 }
 
 Boss::Boss(const std::weak_ptr<Player>& player):
