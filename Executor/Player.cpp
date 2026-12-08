@@ -121,6 +121,19 @@ void Player::Move(Input& input, float speedRate)
 	{
 		isGround_ = false;
 	}
+
+	//プレイヤーが画面外に出ないようにする
+	const float WallLeft = static_cast<float>(player_half_size);
+	if (posX_ >= WallLeft)
+	{
+		posX_ = WallLeft;
+	}
+	const float WallRight = static_cast<float>(wsize.w - player_half_size);
+	if (posX_ <= WallRight)
+	{
+		posX_ = WallRight;
+	}
+
 }
 
 void Player::Init()
