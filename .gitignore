@@ -37,3 +37,10 @@ x64/
 x86/
 Debug/
 Release/
+
+# DxLibのログ
+Log.txt
+
+# Visual Studioのリソースエディタの一時ファイル・PCごとの設定
+*.aps
+*.vcxproj.user
