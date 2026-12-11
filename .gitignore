@@ -44,3 +44,6 @@ Log.txt
 # Visual Studioのリソースエディタの一時ファイル・PCごとの設定
 *.aps
 *.vcxproj.user
+
+# プレイヤーの購入素材(規約で再配布禁止なのでGitHubに上げない。USBで各PCにコピーする)
+Executor/sozai/image/player/
