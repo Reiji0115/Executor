@@ -11,12 +11,12 @@ constexpr int recover_frame = 50;//攻撃後の硬直時間
 constexpr float boss_half_size = 60.0f;//ボスの描画サイズの半分
 constexpr float boss_start_x_rate = 0.75f;//画面の幅に対する、ボスの初期x座標の割合
 constexpr float attack_radius = 50.0f;//攻撃判定の半径
-constexpr int spear_windup_frame = 60;//槍の予告を出す時間(避けるための猶予)
-constexpr int spear_attack_frame = 15;//槍が出ている時間
-constexpr float spear_radius = 60.0f;//槍の当たり判定の半径(中心が地面なので、地面から60だけ上に出る)
 constexpr float attack_offset = 100.0f;//ボスの中心から前方へずらす距離
 constexpr float walk_speed = 2.0f;//歩く速さ(プレイヤーの最高速度5.0より遅くしときたい)
 constexpr float attack_start_distance = 150.0f;//プレイヤーとの距離がこれ以下になったら攻撃を始める
+constexpr int spear_windup_frame = 60;//槍の予告を出す時間(避けるための猶予)
+constexpr int spear_attack_frame = 15;//槍が出ている時間
+constexpr float spear_radius = 60.0f;//槍の当たり判定の半径(中心が地面なので、地面から60だけ上に出る)
 
 void Boss::WaitUpdate(Input&)
 {

@@ -52,13 +52,11 @@ private:
 	/// <summary>
 	/// 槍の予備動作中(槍が出る場所に予告マークを出している)
 	/// </summary>
-	/// <param name="input"></param>
 	void SpearWindupUpdate(Input& input);
 
 	/// <summary>
 	/// 槍の攻撃中(地面から槍が出ている。パリィ・ガード不可)
 	/// </summary>
-	/// <param name="input"></param>
 	void SpearAttackUpdate(Input& input);
 
 	/// <summary>
@@ -104,7 +102,7 @@ public:
 	/// <summary>
 	/// 攻撃判定の円を返す(ボスの前方に出る)
 	/// </summary>
-	/// <returns>攻撃判定の円</returns>
+	/// <returns>攻撃判定の円を返す(斬りはボスの前方、槍は覚えておいた地面の位置)</returns>
 	Circle GetAttackCollision()const;
 
 	/// <summary>
