@@ -49,8 +49,8 @@ void GameScene::Update(Input& input)
 	}
 	const Circle attack = boss_->GetAttackCollision();
 
-	//弾き判定に当たっていれば、ガード成功(体より先に調べる)
-	if (Collision::IsCircleHit(player_->GetParryCollision(), attack)) {
+	//弾ける攻撃で、弾き判定に当たっていれば、ガード成功(体より先に調べる)
+	if (boss_->IsParryableAttack() && Collision::IsCircleHit(player_->GetParryCollision(), attack)) {
 		if (player_->IsJustGuarding()) {
 			guardResult_ = GuardResult::just;
 			guardResultFrame_ = guard_result_frame;

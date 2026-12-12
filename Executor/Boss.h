@@ -18,6 +18,7 @@ private:
 	int facingDir_ = -1;//ボスが向いている方向(右が1、左が-1)
 	int frame_ = 0;//状態ごとのフレームカウンタ
 	std::weak_ptr<Player>player_;//向きを決めるために見るプレイヤー(持ち主ではないのでweak_ptr)
+	float spearX_ = 0.0f;//槍が出るX座標(予告を出した瞬間のプレイヤーの位置)
 
 	//「Bossのメンバ関数で、引数がInput&、戻り値がvoid」の関数を指すポインタの型
 	using UpdateFunc_t = void (Boss::*)(Input&);
@@ -49,6 +50,18 @@ private:
 	void RecoverUpdate(Input& input);
 
 	/// <summary>
+	/// 槍の予備動作中(槍が出る場所に予告マークを出している)
+	/// </summary>
+	/// <param name="input"></param>
+	void SpearWindupUpdate(Input& input);
+
+	/// <summary>
+	/// 槍の攻撃中(地面から槍が出ている。パリィ・ガード不可)
+	/// </summary>
+	/// <param name="input"></param>
+	void SpearAttackUpdate(Input& input);
+
+	/// <summary>
 	/// プレイヤーがいる方向を向く
 	/// </summary>
 	void FacePlayer();
@@ -58,6 +71,11 @@ private:
 	/// </summary>
 	/// <returns>攻撃を始める距離にいる / false:遠い(またはプレイヤーがいない)</returns>
 	bool IsPlayerInRange()const;
+
+	/// <summary>
+	/// 槍攻撃を始める(今のプレイヤーの位置を狙って、予告を出す)
+	/// </summary>
+	void StartSpearAttack();
 
 public:
 	/// <summary>
@@ -76,6 +94,12 @@ public:
 	/// </summary>
 	/// <returns>true:攻撃中 / false:攻撃中ではない</returns>
 	bool IsAttacking()const;
+
+	/// <summary>
+	/// 今出ている攻撃は、パリィ・ガードできる攻撃か？
+	/// </summary>
+	/// <returns>true:弾ける攻撃(斬り) / false:弾けない攻撃(槍)、または攻撃中ではない</returns>
+	bool IsParryableAttack()const;
 
 	/// <summary>
 	/// 攻撃判定の円を返す(ボスの前方に出る)

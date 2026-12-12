@@ -11,6 +11,9 @@ constexpr int recover_frame = 50;//攻撃後の硬直時間
 constexpr float boss_half_size = 60.0f;//ボスの描画サイズの半分
 constexpr float boss_start_x_rate = 0.75f;//画面の幅に対する、ボスの初期x座標の割合
 constexpr float attack_radius = 50.0f;//攻撃判定の半径
+constexpr int spear_windup_frame = 60;//槍の予告を出す時間(避けるための猶予)
+constexpr int spear_attack_frame = 15;//槍が出ている時間
+constexpr float spear_radius = 60.0f;//槍の当たり判定の半径(中心が地面なので、地面から60だけ上に出る)
 constexpr float attack_offset = 100.0f;//ボスの中心から前方へずらす距離
 constexpr float walk_speed = 2.0f;//歩く速さ(プレイヤーの最高速度5.0より遅くしときたい)
 constexpr float attack_start_distance = 150.0f;//プレイヤーとの距離がこれ以下になったら攻撃を始める
@@ -25,7 +28,12 @@ void Boss::WaitUpdate(Input&)
 		update_ = &Boss::WindupUpdate;
 		frame_ = windup_frame;
 	}
+	else if (GetRand(1) == 0) {
+		//遠ければ、半分の確率で槍を出す
+		StartSpearAttack();
+	}
 	else {
+		//残りの半分は、歩いて近づく
 		update_ = &Boss::WalkUpdate;
 	}
 }
@@ -68,6 +76,24 @@ void Boss::RecoverUpdate(Input&)
 	frame_ = wait_frame;
 }
 
+void Boss::SpearWindupUpdate(Input&)
+{
+	if (--frame_ > 0) {
+		return;
+	}
+	update_ = &Boss::SpearAttackUpdate;
+	frame_ = spear_attack_frame;
+}
+
+void Boss::SpearAttackUpdate(Input& input)
+{
+	if (--frame_ > 0) {
+		return;
+	}
+	update_ = &Boss::RecoverUpdate;
+	frame_ = recover_frame;
+}
+
 void Boss::FacePlayer()
 {
 	//プレイヤーがもう消えていたら、何もしない
@@ -96,6 +122,19 @@ bool Boss::IsPlayerInRange() const
 	return distance <= attack_start_distance;
 }
 
+void Boss::StartSpearAttack()
+{
+	//プレイヤーがいなければ、狙う場所もない
+	if (player_.expired()) {
+		return;
+	}
+	const auto player = player_.lock();
+	//予告を出した瞬間のプレイヤーの位置を覚えておく(この後プレイヤーが動いていても、槍はここに出る)
+	spearX_ = static_cast<float>(player->GetX());
+	update_ = &Boss::SpearWindupUpdate;
+	frame_ = spear_windup_frame;
+}
+
 Boss::Boss(const std::weak_ptr<Player>& player):
 	player_(player)
 {
@@ -122,10 +161,13 @@ void Boss::Update(Input& input)
 
 void Boss::Draw()
 {
-	//予備動作中は黄色、それ以外は紫で本体を描く
+	//予備動作中は本体の色を変える(斬り:黄色 / 槍:オレンジ)
 	unsigned int bodyColor = GetColor(150, 0, 200);
 	if (update_ == &Boss::WindupUpdate) {
 		bodyColor = GetColor(255, 255, 0);
+	}
+	else if (update_ == &Boss::SpearWindupUpdate) {
+		bodyColor = GetColor(255, 120, 0);
 	}
 	DrawBox(static_cast<int>(posX_ - boss_half_size),
 		static_cast<int>(posY_ - boss_half_size),
@@ -135,12 +177,27 @@ void Boss::Draw()
 
 	const Circle attack = GetAttackCollision();
 	if (update_ == &Boss::WindupUpdate) {
-		//予告:攻撃が来る範囲を枠線だけで見せる
+		//斬りの予告:攻撃が来る範囲を枠線だけで見せる
 		DrawCircle(static_cast<int>(attack.x), static_cast<int>(attack.y),
 			static_cast<int>(attack.radius), GetColor(255, 255, 0), false);
 	}
+	else if (update_ == &Boss::SpearWindupUpdate) {
+		//槍の予告マーク:槍が出る範囲を枠線で見せて、その上に「!」を点滅させる
+		DrawCircle(static_cast<int>(attack.x), static_cast<int>(attack.y),
+			static_cast<int>(attack.radius), GetColor(255, 120, 0), false);
+		if ((frame_ / 5) % 2 == 0) {
+			DrawString(static_cast<int>(attack.x) - 4,
+				static_cast<int>(attack.y - attack.radius) - 24,
+				"!", GetColor(255, 120, 0));
+		}
+	}
+	else if (update_ == &Boss::SpearAttackUpdate) {
+		//槍:地面から生えている(円の下半分は画面の外なので、上半分だけ見える)
+		DrawCircle(static_cast<int>(attack.x), static_cast<int>(attack.y),
+			static_cast<int>(attack.radius), GetColor(255, 120, 0), true);
+	}
 	else if (IsAttacking()) {
-		//攻撃判定:塗りつぶしで見せる
+		//斬りの攻撃判定:塗りつぶしで見せる
 		DrawCircle(static_cast<int>(attack.x), static_cast<int>(attack.y),
 			static_cast<int>(attack.radius), GetColor(255, 0, 0), true);
 	}
@@ -148,11 +205,22 @@ void Boss::Draw()
 
 bool Boss::IsAttacking() const
 {
+	return update_ == &Boss::AttackUpdate || update_ == &Boss::SpearAttackUpdate;
+}
+
+bool Boss::IsParryableAttack() const
+{
+	//弾けるのは斬りだけ
 	return update_ == &Boss::AttackUpdate;
 }
 
 Circle Boss::GetAttackCollision() const
 {
+	//槍:覚えておいた位置の、地面の高さに出す
+	if (update_ == &Boss::SpearWindupUpdate || update_ == &Boss::SpearAttackUpdate) {
+		return{ spearX_, posY_ + boss_half_size, spear_radius };
+	}
+
 	return{ posX_ + attack_offset * facingDir_,posY_,attack_radius };
 }
 
