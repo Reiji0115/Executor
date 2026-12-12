@@ -257,15 +257,15 @@ Circle Player::GetHitCollision() const
 void Player::OnJustGuard()
 {
 	//足した後の値と最大値の小さい方を入れる(最大値を超えないようにする)
-	gauge_ = std::min(gauge_ + just_guard_gauge, gauge_max);
+	gauge_ = (std::min)(gauge_ + just_guard_gauge, gauge_max);
 }
 
-void Player::IsGaugeMax() const
+bool Player::IsGaugeMax() const
 {
 	return gauge_ >= gauge_max;
 }
 
 float Player::GetGaugeRate() const
 {
-	return static_cast<float>(gauge_) / static_cast<int>(gauge_max);
+	return static_cast<float>(gauge_) / static_cast<float>(gauge_max);
 }

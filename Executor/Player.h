@@ -80,7 +80,7 @@ public:
 	/// 必殺技ゲージが最大か？
 	/// </summary>
 	/// <returns>最大(居合切りが使える) / false:まだ溜まっていない</returns>
-	void IsGaugeMax()const;
+	bool IsGaugeMax()const;
 
 	/// <summary>
 	/// 必殺技ゲージのたまり具合を返す(ゲージの表示用)
