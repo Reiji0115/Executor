@@ -19,6 +19,7 @@ private:
 	int handle_ = -1;//プレイヤーの画像ハンドル
 	bool isGround_ = false;//床に立っているか
 	int frame_ = 0;//状態ごとのフレームカウンタ
+	int gauge_ = 0;//必殺技ゲージ(0~gauge_max)
 
 	//「Playerのメンバ関数で、引数がInput&、戻り値がvoid」の関数をさすポインタの型
 	using UpdateFunc_t = void (Player::*)(Input&);
@@ -69,4 +70,21 @@ public:
 	/// </summary>
 	/// <returns>体の当たり判定の円</returns>
 	Circle GetHitCollision()const;
+
+	/// <summary>
+	/// ジャストガードに成功したときに呼ぶ(必殺技ゲージが溜まる)
+	/// </summary>
+	void OnJustGuard();
+
+	/// <summary>
+	/// 必殺技ゲージが最大か？
+	/// </summary>
+	/// <returns>最大(居合切りが使える) / false:まだ溜まっていない</returns>
+	void IsGaugeMax()const;
+
+	/// <summary>
+	/// 必殺技ゲージのたまり具合を返す(ゲージの表示用)
+	/// </summary>
+	/// <returns>0.0(空)～1.0(最大)</returns>
+	float GetGaugeRate()const;
 };

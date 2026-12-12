@@ -2,6 +2,7 @@
 #include"Player.h"
 #include"Application.h"
 #include"Input.h"
+#include<algorithm>
 
 constexpr float gravity = 0.5f;//1フレームごとに下向きに加える速度
 constexpr float jump_power = -10.0f;//ジャンプした瞬間の上向きの速度
@@ -12,6 +13,8 @@ constexpr int player_half_size = 25;//playerの描画サイズの半分
 constexpr int just_guard_frame = 7;//ジャストガード受付中のフレーム数
 constexpr float parry_radius = 40.0f;//弾き判定の半径
 constexpr float parry_offset = 45.0f;//プレイヤー中心から前方へずらす距離
+constexpr int gauge_max = 100;//必殺技ゲージの最大値
+constexpr int just_guard_gauge = 25;//ジャストガード1回で増えるゲージ(4回で最大)
 
 void Player::NormalUpdate(Input& input)
 {
@@ -148,6 +151,7 @@ void Player::Init()
 	facingDir_ = 1;
 	isGround_ = false;
 	frame_ = 0;
+	gauge_ = 0;
 	update_ = &Player::NormalUpdate;//最初は通常状態から
 	
 	handle_ = LoadGraph("sozai/image/player2.png");
@@ -248,4 +252,20 @@ Circle Player::GetHitCollision() const
 {
 	//体の当たり判定は、描画している四角に大体収まる大きさの円にする
 	return{ posX_,posY_,static_cast<float>(player_half_size) };
+}
+
+void Player::OnJustGuard()
+{
+	//足した後の値と最大値の小さい方を入れる(最大値を超えないようにする)
+	gauge_ = std::min(gauge_ + just_guard_gauge, gauge_max);
+}
+
+void Player::IsGaugeMax() const
+{
+	return gauge_ >= gauge_max;
+}
+
+float Player::GetGaugeRate() const
+{
+	return static_cast<float>(gauge_) / static_cast<int>(gauge_max);
 }

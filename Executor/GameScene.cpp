@@ -8,6 +8,11 @@
 #include"Collision.h"
 
 constexpr int guard_result_frame = 60;//ガード結果を表示するフレーム数(約1秒)
+constexpr int gauge_x = 100;//ゲージの左上のX座標
+constexpr int gauge_y = 100;//ゲージの左上のY座標
+constexpr int gauge_width = 400;//ゲージの幅(最大までたまった時の長さ)
+constexpr int gauge_height = 24;//ゲージの高さ
+
 
 GameScene::GameScene(SceneController& controller) :
 	Scene(controller),
@@ -54,6 +59,7 @@ void GameScene::Update(Input& input)
 		if (player_->IsJustGuarding()) {
 			guardResult_ = GuardResult::just;
 			guardResultFrame_ = guard_result_frame;
+			player_->OnJustGuard();
 			boss_->OnAttackBlocked();
 			return;
 		}
@@ -92,4 +98,18 @@ void GameScene::Draw()
 
 	boss_->Draw();
 	player_->Draw();
+
+	//必殺技ゲージ:中身(溜まっている分)を塗りつぶして、その上に枠を描く
+	const int fillWidth = static_cast<int>(gauge_width * player_->GetGaugeRate());
+	unsigned int gaugeColor = GetColor(255, 200, 0);//溜まっている途中:黄色
+	if (player_->IsGaugeMax()) {
+		gaugeColor = GetColor(255, 60, 60);//最大:赤
+		if ((frame_ / 10) % 2 == 0) {
+			DrawString(gauge_x + gauge_width + 16, gauge_y + 4, "IAI READY!", GetColor(255, 60, 60));
+		}
+	}
+	DrawString(gauge_x, gauge_y - 20, "IAI GAUGE", GetColor(255, 255, 255));
+	DrawBox(gauge_x, gauge_y, gauge_x + fillWidth, gauge_y + gauge_height, gaugeColor, true);
+	DrawBox(gauge_x, gauge_y, gauge_x + gauge_width, gauge_y + gauge_height,GetColor(255,255,255),false);
+	
 }
