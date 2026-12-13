@@ -106,6 +106,12 @@ public:
 	Circle GetAttackCollision()const;
 
 	/// <summary>
+	/// やられ判定(体)の円を返す(居合切りが当たったかを調べるため)
+	/// </summary>
+	/// <returns>体の当たり判定の円</returns>
+	Circle GetHitCollision()const;
+
+	/// <summary>
 	/// 攻撃がはじかれた・ガードされたときに呼ぶ
 	/// 攻撃を終わらせて硬直状態にする(1回の攻撃で何度も判定されないように)
 	/// </summary>
