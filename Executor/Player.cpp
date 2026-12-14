@@ -10,7 +10,7 @@ constexpr float max_move_speed = 5.0f;//プレイヤーの横移動の最高速�
 constexpr float move_response = 0.2f;//現在速度を目標速度へ近づける割合
 constexpr float guard_move_rate = 0.3f;//ガード中の移動速度の倍率
 constexpr int player_half_size = 25;//playerの描画サイズの半分
-constexpr int just_guard_frame = 7;//ジャストガード受付中のフレーム数
+constexpr int just_guard_frame = 12;//ジャストガード受付中のフレーム数
 constexpr float parry_radius = 40.0f;//弾き判定の半径
 constexpr float parry_offset = 45.0f;//プレイヤー中心から前方へずらす距離
 constexpr int gauge_max = 100;//必殺技ゲージの最大値
@@ -31,9 +31,7 @@ void Player::NormalUpdate(Input& input)
 	}
 	else if (input.IsTriggered("iai") && IsGaugeMax())
 	{
-		update_ = &Player::IaiUpdate;
-		frame_ = iai_frame;
-		gauge_ = 0;//使ったらゲージは0に戻る(成功したらゲームクリアなので、0のまま残るのは失敗した時だけ)
+		update_ = &Player::IaiStanceUpdate;
 	}
 }
 
@@ -66,6 +64,18 @@ void Player::GuardUpdate(Input& input)
 	if (!input.IsPressed("parry"))
 	{
 		update_ = &Player::NormalUpdate;
+	}
+}
+
+void Player::IaiStanceUpdate(Input& input)
+{
+	Move(input, 0.0f);
+
+	if (--frame_ > 0)
+	{
+		update_ = &Player::IaiStanceUpdate;
+		frame_ = iai_frame;
+		gauge_ = 0;//抜刀したらゲージは0に戻る(成功したらゲームクリアなので0のまま残るのは失敗した時だけ)
 	}
 }
 
@@ -232,9 +242,19 @@ void Player::Draw()
 		parryColor,
 		FALSE);
 
-	if (IsIaiActive())
+	//居合:構え中は届く範囲を枠線で、抜刀中は塗りつぶしで見せる
+	const Circle iaiCollision = GetIaiCollision();
+	if (update_ == &Player::IaiStanceUpdate)
 	{
-		const Circle iaiCollision = GetIaiCollision();
+		DrawCircle(
+			static_cast<int>(iaiCollision.x),
+			static_cast<int>(iaiCollision.y),
+			static_cast<int>(iaiCollision.radius),
+			GetColor(255, 255, 255),
+			FALSE);
+	}
+	else if (IsIaiActive())
+	{
 		DrawCircle(
 			static_cast<int>(iaiCollision.x),
 			static_cast<int>(iaiCollision.y),

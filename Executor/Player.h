@@ -41,6 +41,11 @@ private:
 	void GuardUpdate(Input& input);
 
 	/// <summary>
+	/// 居合の構え中(居合ボタンを押し続けている。動けない。話すと抜刀)
+	/// </summary>
+	void IaiStanceUpdate(Input& input);
+
+	/// <summary>
 	/// 居合切り中(前方に居合の判定が出ている。動けない)
 	/// </summary>
 	/// <param name="input"></param>
