@@ -71,11 +71,9 @@ void Player::IaiStanceUpdate(Input& input)
 {
 	Move(input, 0.0f);
 
-	if (--frame_ > 0)
+	if (!input.IsPressed("iai"))
 	{
-		update_ = &Player::IaiStanceUpdate;
-		frame_ = iai_frame;
-		gauge_ = 0;//抜刀したらゲージは0に戻る(成功したらゲームクリアなので0のまま残るのは失敗した時だけ)
+		update_ = &Player::IaiUpdate;
 	}
 }
 
