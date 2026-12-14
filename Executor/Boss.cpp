@@ -224,6 +224,11 @@ Circle Boss::GetAttackCollision() const
 	return{ posX_ + attack_offset * facingDir_,posY_,attack_radius };
 }
 
+Circle Boss::GetHitCollision() const
+{
+	return { posX_,posY_,boss_half_size };
+}
+
 void Boss::OnAttackBlocked()
 {
 	update_ = &Boss::RecoverUpdate;

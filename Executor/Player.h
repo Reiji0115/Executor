@@ -39,6 +39,12 @@ private:
 	/// 通常ガード中(ジャスト受付が終わっても弾きボタンを押し続けている)
 	/// </summary>
 	void GuardUpdate(Input& input);
+
+	/// <summary>
+	/// 居合切り中(前方に居合の判定が出ている。動けない)
+	/// </summary>
+	/// <param name="input"></param>
+	void IaiUpdate(Input& input);
 	
 	/// <summary>
 	/// 移動・ジャンプ・重力・床の処理(どの状態でも共通)
@@ -87,4 +93,16 @@ public:
 	/// </summary>
 	/// <returns>0.0(空)～1.0(最大)</returns>
 	float GetGaugeRate()const;
+
+	/// <summary>
+	/// 居合切り中か?
+	/// </summary>
+	/// <returns>true:居合切りの判定が出ている / false:出ていない</returns>
+	bool IsIaiActive()const;
+
+	/// <summary>
+	/// 居合切りの当たり判定の円を返す(プレイヤーの前方に出る)
+	/// </summary>
+	/// <returns>居合切りの当たり判定の円</returns>
+	Circle GetIaiCollision()const;
 };

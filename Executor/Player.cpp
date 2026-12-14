@@ -15,6 +15,9 @@ constexpr float parry_radius = 40.0f;//弾き判定の半径
 constexpr float parry_offset = 45.0f;//プレイヤー中心から前方へずらす距離
 constexpr int gauge_max = 100;//必殺技ゲージの最大値
 constexpr int just_guard_gauge = 25;//ジャストガード1回で増えるゲージ(4回で最大)
+constexpr int iai_frame = 20;//居合切りの判定が出ている時間
+constexpr float iai_radius = 70.0f;//居合切りの当たり判定の半径
+constexpr float iai_offset = 70.0f;//プレイヤー中心から前方へずらす距離
 
 void Player::NormalUpdate(Input& input)
 {
@@ -25,6 +28,12 @@ void Player::NormalUpdate(Input& input)
 	{
 		update_ = &Player::JustGuardUpdate;//次のフレームからJustGuardUpdateが呼ばれる
 		frame_ = just_guard_frame;
+	}
+	else if (input.IsTriggered("iai") && IsGaugeMax())
+	{
+		update_ = &Player::IaiUpdate;
+		frame_ = iai_frame;
+		gauge_ = 0;//使ったらゲージは0に戻る(成功したらゲームクリアなので、0のまま残るのは失敗した時だけ)
 	}
 }
 
@@ -58,6 +67,20 @@ void Player::GuardUpdate(Input& input)
 	{
 		update_ = &Player::NormalUpdate;
 	}
+}
+
+void Player::IaiUpdate(Input& input)
+{
+	//動けないが、重力や床の処理は必要なのでMoveは呼ぶ(速度の倍率を0にする)
+	Move(input, 0.0f);
+
+	//判定が出ている時間が残っている間は、この状態のまま
+	if (--frame_ > 0)
+	{
+		return;
+	}
+	//時間が終わったら通常状態へ戻る(ここに来た=ボスに当たらなかった=失敗)
+	update_ = &Player::NormalUpdate;
 }
 
 void Player::Move(Input& input, float speedRate)
@@ -208,6 +231,17 @@ void Player::Draw()
 		static_cast<int>(parryCollision.radius),
 		parryColor,
 		FALSE);
+
+	if (IsIaiActive())
+	{
+		const Circle iaiCollision = GetIaiCollision();
+		DrawCircle(
+			static_cast<int>(iaiCollision.x),
+			static_cast<int>(iaiCollision.y),
+			static_cast<int>(iaiCollision.radius),
+			GetColor(255, 255, 255),
+			TRUE);
+	}
 }
 
 int Player::GetX() const
@@ -268,4 +302,15 @@ bool Player::IsGaugeMax() const
 float Player::GetGaugeRate() const
 {
 	return static_cast<float>(gauge_) / static_cast<float>(gauge_max);
+}
+
+bool Player::IsIaiActive() const
+{
+	return update_ == &Player::IaiUpdate;
+}
+
+Circle Player::GetIaiCollision() const
+{
+	//弾き判定と同じく、向いている方向の前方に出す
+	return { posX_ + iai_offset * facingDir_,posY_,iai_radius };
 }

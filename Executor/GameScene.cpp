@@ -1,6 +1,7 @@
 #include<DxLib.h>
 #include"GameScene.h"
 #include"GameOverScene.h"
+#include"GameClearScene.h"
 #include"SceneController.h"
 #include"Input.h"
 #include"Player.h"
@@ -52,6 +53,13 @@ void GameScene::Update(Input& input)
 	if(!boss_->IsAttacking()) {
 		return;
 	}
+	//居合切りが、ボスの攻撃に合わせて体に当たったら、ボスを倒してゲームクリア(弾きや被弾より先に調べる)
+	if (player_->IsIaiActive() && Collision::IsCircleHit(player_->GetIaiCollision(), boss_->GetHitCollision())) {
+		controller_.ChangeScene(std::make_shared<GameClearScene>
+			(controller_));
+		return;//ChangeSceneの後は自分が消えているので、すぐにreturnする
+	}
+
 	const Circle attack = boss_->GetAttackCollision();
 
 	//弾ける攻撃で、弾き判定に当たっていれば、ガード成功(体より先に調べる)
@@ -82,7 +90,7 @@ void GameScene::Draw()
 	DrawString(0, 0, "GameScene", GetColor(255, 255, 255));
 	DrawFormatString(0, 16, GetColor(255, 255, 255), "FRAME:%d", frame_);
 	DrawFormatString(0, 32, GetColor(255, 255, 255), "X:%d Y:%d", player_->GetX(), player_->GetY());
-	DrawString(0, 48, "Z: Parry  G: GameOver", GetColor(255, 255, 255));
+	DrawString(0, 48, "Z: Parry X: Iai G: GameOver", GetColor(255, 255, 255));
 
 	switch (guardResult_) {
 	case GuardResult::just:
