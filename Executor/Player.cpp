@@ -74,6 +74,8 @@ void Player::IaiStanceUpdate(Input& input)
 	if (!input.IsPressed("iai"))
 	{
 		update_ = &Player::IaiUpdate;
+		frame_ = iai_frame;
+		gauge_ = 0;
 	}
 }
 
