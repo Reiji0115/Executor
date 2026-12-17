@@ -16,8 +16,8 @@ private:
 	float velX_ = 0.0f;//プレイヤーのX方向の速度
 	float velY_ = 0.0f;//プレイヤーのY方向の速度
 	int facingDir_ = 1;//プレイヤーが向いている方向(右が1、左が-1)
-	int idleHandles_ = -1;//待機アニメーションの画像ハンドル(6コマ分)
-	bool isGround_[6] = {};//床に立っているか
+	int idleHandles_[6] = {};//待機アニメーションの画像ハンドル(6コマ分)
+	bool isGround_ = false;//床に立っているか
 	int frame_ = 0;//状態ごとのフレームカウンタ
 	int gauge_ = 0;//必殺技ゲージ(0~gauge_max)
 

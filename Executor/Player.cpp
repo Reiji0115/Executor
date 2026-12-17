@@ -191,7 +191,7 @@ void Player::Init()
 	gauge_ = 0;
 	update_ = &Player::NormalUpdate;//最初は通常状態から
 	
-	LoadDivGraph(("Executor/sozai/image/player/idle"),6,6,1,64,64,idleHandles_)
+	LoadDivGraph("sozai/image/player/idle.png", idle_frame_num, 1, idle_frame_num, sprite_size, idleHandles_);
 }
 
 void Player::End()
@@ -205,7 +205,7 @@ void Player::Update(Input& input)
 
 void Player::Draw()
 {
-	if (idleHandle_[0] == -1)
+	if (idleHandles_[0] == -1)
 	{
 		DrawBox(
 			static_cast<int>(posX_) - player_half_size,
@@ -220,15 +220,12 @@ void Player::Draw()
 		// プレイヤーの画像を描画
 		DrawRotaGraph(
 			static_cast<int>(posX_) - player_half_size,
-			static_cast<int>(posY_) - player_half_size,
+			static_cast<int>(posY_),
 			draw_scale,
 			0.0,
-			idleHandle[0],
+			idleHandles_[0],
 			TRUE,
-			if(facingDir_ == -1)
-			{
-				true;
-			}
+			facingDir_ == -1
 		);
 	}
 
