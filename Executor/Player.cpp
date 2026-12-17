@@ -15,9 +15,13 @@ constexpr float parry_radius = 40.0f;//弾き判定の半径
 constexpr float parry_offset = 45.0f;//プレイヤー中心から前方へずらす距離
 constexpr int gauge_max = 100;//必殺技ゲージの最大値
 constexpr int just_guard_gauge = 25;//ジャストガード1回で増えるゲージ(4回で最大)
-constexpr int iai_frame = 20;//居合切りの判定が出ている時間
+constexpr int iai_frame = 10;//居合切りの判定が出ている時間
 constexpr float iai_radius = 70.0f;//居合切りの当たり判定の半径
 constexpr float iai_offset = 70.0f;//プレイヤー中心から前方へずらす距離
+constexpr int sprite_size = 64;//スプライトの1コマの幅と高さ(px)
+constexpr int sprite_feet_margin = 12;//スプライトの1コマの、足元より下の隙間(px)
+constexpr int idle_frame_num = 6;//待機アニメーションのコマ数
+constexpr double draw_scale = 2.0;//スプライトを描く時の拡大率
 
 void Player::NormalUpdate(Input& input)
 {
@@ -187,7 +191,7 @@ void Player::Init()
 	gauge_ = 0;
 	update_ = &Player::NormalUpdate;//最初は通常状態から
 	
-	handle_ = LoadGraph("sozai/image/player2.png");
+	LoadDivGraph(("Executor/sozai/image/player/idle"),6,6,1,64,64,idleHandles_)
 }
 
 void Player::End()
@@ -201,7 +205,7 @@ void Player::Update(Input& input)
 
 void Player::Draw()
 {
-	if (handle_ == -1)
+	if (idleHandle_[0] == -1)
 	{
 		DrawBox(
 			static_cast<int>(posX_) - player_half_size,
@@ -214,13 +218,18 @@ void Player::Draw()
 	else
 	{
 		// プレイヤーの画像を描画
-		DrawExtendGraph(
+		DrawRotaGraph(
 			static_cast<int>(posX_) - player_half_size,
 			static_cast<int>(posY_) - player_half_size,
-			static_cast<int>(posX_) + player_half_size,
-			static_cast<int>(posY_) + player_half_size,
-			handle_,
-			TRUE);
+			draw_scale,
+			0.0,
+			idleHandle[0],
+			TRUE,
+			if(facingDir_ == -1)
+			{
+				true;
+			}
+		);
 	}
 
 	//弾き判定の表示色を状態ごとに変える
