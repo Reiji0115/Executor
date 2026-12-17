@@ -191,7 +191,7 @@ void Player::Init()
 	gauge_ = 0;
 	update_ = &Player::NormalUpdate;//最初は通常状態から
 	
-	LoadDivGraph("sozai/image/player/idle.png", idle_frame_num, 1, idle_frame_num, sprite_size, idleHandles_);
+	LoadDivGraph("sozai/image/player/idle.png", idle_frame_num, idle_frame_num, 1, sprite_size,sprite_size, idleHandles_);
 }
 
 void Player::End()
@@ -217,10 +217,14 @@ void Player::Draw()
 	}
 	else
 	{
+		const float feetY = posY_ + player_half_size;//画面での足元のY
+		const float centerToFeet = ((sprite_size - sprite_feet_margin) - sprite_size / 2) * draw_scale;
+		const float centerY = feetY - centerToFeet;//画像の真ん中のY(足元から上なので引く)
+
 		// プレイヤーの画像を描画
 		DrawRotaGraph(
-			static_cast<int>(posX_) - player_half_size,
-			static_cast<int>(posY_),
+			static_cast<int>(posX_),
+			centerY,
 			draw_scale,
 			0.0,
 			idleHandles_[0],
