@@ -14,7 +14,7 @@ Input::Input()
 	//  L1:PAD_INPUT_5 R1:PAD_INPUT_6 L2:PAD_INPUT_7 R2:PAD_INPUT_8
 	inputTable_["ok"] = {
 		{ PeripheralType::keyboard, KEY_INPUT_RETURN },
-		{ PeripheralType::pad1, PAD_INPUT_3 },//○
+		{ PeripheralType::pad1, PAD_INPUT_2 },//×
 	};
 	inputTable_["jump"] = {
 		{ PeripheralType::keyboard, KEY_INPUT_SPACE },
@@ -30,10 +30,12 @@ Input::Input()
 	};
 	inputTable_["left"] = {
 		{ PeripheralType::keyboard, KEY_INPUT_LEFT },
+		{ PeripheralType::keyboard, KEY_INPUT_A },
 		{ PeripheralType::pad1, PAD_INPUT_LEFT },
 	};
 	inputTable_["right"] = {
 		{ PeripheralType::keyboard, KEY_INPUT_RIGHT },
+		{ PeripheralType::keyboard, KEY_INPUT_D },
 		{ PeripheralType::pad1, PAD_INPUT_RIGHT },
 	};
 	//シーン遷移の確認用(本番では「生身で攻撃を受けたら」に置き換える)

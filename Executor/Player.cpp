@@ -205,6 +205,10 @@ void Player::Update(Input& input)
 
 void Player::Draw()
 {
+	if ((frame_ / 5) % 2 == 0)
+	{
+		animFrame_++;
+	}
 	if (idleHandles_[0] == -1)
 	{
 		DrawBox(
