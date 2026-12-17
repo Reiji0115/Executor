@@ -218,13 +218,13 @@ void Player::Draw()
 	else
 	{
 		const float feetY = posY_ + player_half_size;//画面での足元のY
-		const float centerToFeet = ((sprite_size - sprite_feet_margin) - sprite_size / 2) * draw_scale;
+		const float centerToFeet = ((sprite_size - sprite_feet_margin) - sprite_size / 2) * draw_scale;//画面での、画面の真ん中から足元までの距離
 		const float centerY = feetY - centerToFeet;//画像の真ん中のY(足元から上なので引く)
-
+		
 		// プレイヤーの画像を描画
 		DrawRotaGraph(
 			static_cast<int>(posX_),
-			centerY,
+			static_cast<int>(centerY),
 			draw_scale,
 			0.0,
 			idleHandles_[0],
