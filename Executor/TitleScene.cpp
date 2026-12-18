@@ -23,5 +23,5 @@ void TitleScene::Update(Input& input)
 void TitleScene::Draw()
 {
 	DrawString(100, 100, "TITLE", GetColor(255, 255, 255));
-	DrawString(100, 132, "Press Enter / Circle", GetColor(255, 255, 255));
+	DrawString(100, 132, "Press Enter / Cross", GetColor(255, 255, 255));
 }

@@ -22,6 +22,7 @@ constexpr int sprite_size = 64;//スプライトの1コマの幅と高さ(px)
 constexpr int sprite_feet_margin = 12;//スプライトの1コマの、足元より下の隙間(px)
 constexpr int idle_frame_num = 6;//待機アニメーションのコマ数
 constexpr double draw_scale = 2.0;//スプライトを描く時の拡大率
+constexpr int idle_anim_speed = 8;//待機アニメーションの1コマを何フレーム表示するか(数値が小さいほどすぐ切り替わる)
 
 void Player::NormalUpdate(Input& input)
 {
@@ -189,6 +190,7 @@ void Player::Init()
 	isGround_ = false;
 	frame_ = 0;
 	gauge_ = 0;
+	animFrame_ = 0;
 	update_ = &Player::NormalUpdate;//最初は通常状態から
 	
 	LoadDivGraph("sozai/image/player/idle.png", idle_frame_num, idle_frame_num, 1, sprite_size,sprite_size, idleHandles_);
@@ -201,14 +203,12 @@ void Player::Update(Input& input)
 {
 	//update_がさしている「今の状態の関数」を呼ぶ
 	(this->*update_)(input);
+
+	++animFrame_;//アニメーション用のカウンタは、状態に関係なく毎フレーム進める
 }
 
 void Player::Draw()
 {
-	if ((frame_ / 5) % 2 == 0)
-	{
-		animFrame_++;
-	}
 	if (idleHandles_[0] == -1)
 	{
 		DrawBox(
@@ -224,7 +224,8 @@ void Player::Draw()
 		const float feetY = posY_ + player_half_size;//画面での足元のY
 		const float centerToFeet = ((sprite_size - sprite_feet_margin) - sprite_size / 2) * draw_scale;//画面での、画面の真ん中から足元までの距離
 		const float centerY = feetY - centerToFeet;//画像の真ん中のY(足元から上なので引く)
-		
+		const int animIndex = (animFrame_ / idle_anim_speed) % idle_frame_num;//今は何コマ目か(0～5を繰り返す)
+
 		// プレイヤーの画像を描画
 		DrawRotaGraph(
 			static_cast<int>(posX_),

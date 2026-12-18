@@ -20,7 +20,7 @@ private:
 	bool isGround_ = false;//床に立っているか
 	int frame_ = 0;//状態ごとのフレームカウンタ
 	int gauge_ = 0;//必殺技ゲージ(0~gauge_max)
-	int animFrame_ = 0;
+	int animFrame_ = 0;//アニメーション用のフレームカウンタ(毎フレーム1ずつ増える)
 
 	//「Playerのメンバ関数で、引数がInput&、戻り値がvoid」の関数をさすポインタの型
 	using UpdateFunc_t = void (Player::*)(Input&);
