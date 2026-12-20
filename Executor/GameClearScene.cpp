@@ -20,5 +20,5 @@ void GameClearScene::Update(Input& input)
 void GameClearScene::Draw()
 {
 	DrawString(100, 100, "GAME CLEAR", GetColor(255, 255, 0));
-	DrawString(100, 132, "Press Enter / Circle", GetColor(255, 255, 255));
+	DrawString(100, 132, "Press Enter / Cross", GetColor(255, 255, 255));
 }

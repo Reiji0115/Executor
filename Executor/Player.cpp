@@ -232,7 +232,7 @@ void Player::Draw()
 			static_cast<int>(centerY),
 			draw_scale,
 			0.0,
-			idleHandles_[0],
+			idleHandles_[animIndex],
 			TRUE,
 			facingDir_ == -1
 		);
