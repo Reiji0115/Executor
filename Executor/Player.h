@@ -16,6 +16,7 @@ private:
 		idle,//待機
 		run,//走りループ
 		to_run,//走りはじめ
+		break_run,//走り終わり
 	};
 
 	float posX_ = 0.0f;//プレイヤーのX座標
@@ -26,6 +27,7 @@ private:
 	int idleHandles_[6] = {};//待機アニメーションの画像ハンドル(6コマ分)
 	int runHandles_[8] = {};//走りループアニメーションの画像ハンドル(8コマ分)
 	int toRunHandles_[3] = {};//走り始めアニメーションの画像ハンドル(3コマ分)
+	int breakRunHandles_[7] = {};//走り終わりアニメーションの画像ハンドル(7コマ分)
 	bool isGround_ = false;//床に立っているか
 	int frame_ = 0;//状態ごとのフレームカウンタ
 	int gauge_ = 0;//必殺技ゲージ(0~gauge_max)

@@ -29,6 +29,8 @@ constexpr int run_anim_speed = 5;//走りループの1コマを何フレーム�
 constexpr float run_anim_threshold = 1.0f;//横の速さがこれより大きいと、走りアニメーションにする
 constexpr int to_run_anim_speed = 4;//走り始めの1コマを何フレーム表示するか
 constexpr int to_run_frame_num = 3;//走り始めのコマ数
+constexpr int break_run_anim_speed = 3;//走り終わりの1コマを何フレーム表示するか
+constexpr int break_run_frame_num = 7;//走り終わりのコマ数
 
 void Player::NormalUpdate(Input& input)
 {
@@ -212,6 +214,7 @@ void Player::Init()
 	LoadDivGraph("sozai/image/player/idle.png", idle_frame_num, idle_frame_num, 1, sprite_size,sprite_size, idleHandles_);
 	LoadDivGraph("sozai/image/player/running.png", run_frame_num, run_frame_num, 1, sprite_size,sprite_size, runHandles_);
 	LoadDivGraph("sozai/image/player/to_run.png", to_run_frame_num, to_run_frame_num, 1, sprite_size,sprite_size, toRunHandles_);
+	LoadDivGraph("sozai/image/player/break_run.png", break_run_frame_num, break_run_frame_num, 1, sprite_size, sprite_size, breakRunHandles_);
 }
 
 void Player::End()
@@ -239,7 +242,7 @@ void Player::Update(Input& input)
 		//走りはじめ → 途中で止まったら待機へ、最後まで再生したら走りループへ
 		if (!isMoving)
 		{
-			nextAnim = Anim::idle;
+			nextAnim = Anim::break_run;
 		}
 		else if(IsAnimEnd(to_run_frame_num,to_run_anim_speed))
 		{
@@ -250,10 +253,16 @@ void Player::Update(Input& input)
 		//走りループ → 止まったら待機へ
 		if (!isMoving)
 		{
-			nextAnim = Anim::idle;
+			nextAnim = Anim::break_run;
 		}
 		break;
+	case Anim::break_run:
+		if (IsAnimEnd(break_run_frame_num,break_run_anim_speed))
+		{
+			nextAnim = Anim::idle;
+		}
 	}
+	
 	//アニメーションが切り替わったら、1コマ目から再生しなおす
 	if (nextAnim != anim_)
 	{
@@ -291,6 +300,9 @@ void Player::Draw()
 		case Anim::to_run:
 			//1回だけのアニメーションなので「%」は使わない。念のため最後のコマより先に行かないようにする
 			handle = toRunHandles_[(std::min)(animFrame_ / to_run_anim_speed, to_run_frame_num - 1)];
+			break;
+		case Anim::break_run:
+			handle = breakRunHandles_[(std::min)(animFrame_ / break_run_anim_speed, break_run_anim_speed - 1)];
 			break;
 		}
 
