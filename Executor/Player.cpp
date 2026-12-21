@@ -27,6 +27,8 @@ constexpr int idle_anim_speed = 8;//待機アニメーションの1コマを何�
 constexpr int run_frame_num = 8;//走りループのコマ数
 constexpr int run_anim_speed = 5;//走りループの1コマを何フレーム表示するか
 constexpr float run_anim_threshold = 1.0f;//横の速さがこれより大きいと、走りアニメーションにする
+constexpr int to_run_anim_speed = 8;//走り始めの1コマを何フレーム表示するか
+constexpr int to_run_frame_num = 3;//走り始めのコマ数
 
 void Player::NormalUpdate(Input& input)
 {
@@ -284,6 +286,10 @@ void Player::Draw()
 			break;
 		case Anim::run:
 			handle = runHandles_[(animFrame_ / run_anim_speed) % run_frame_num];
+			break;
+		case Anim::to_run:
+			//1回だけのアニメーションなので「%」は使わない。念のため最後のコマより先に行かないようにする
+			handle = toRunHandles_[(std::min)(animFrame_ / to_run_anim_speed, to_run_frame_num - 1)];
 			break;
 		}
 
