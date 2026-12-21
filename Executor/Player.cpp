@@ -184,12 +184,13 @@ void Player::Move(Input& input, float speedRate)
 	}
 }
 
-bool Player::IsAnimEnd(int frameNum, INT animSpeed) const
+bool Player::IsAnimEnd(int frameNum, int animSpeed) const
 {
-	if ()
+	if (animFrame_ / animSpeed >= frameNum)
 	{
-
+		return true;//最後まで再生した
 	}
+	return false;//まだ途中
 }
 
 void Player::Init()
@@ -210,7 +211,7 @@ void Player::Init()
 	
 	LoadDivGraph("sozai/image/player/idle.png", idle_frame_num, idle_frame_num, 1, sprite_size,sprite_size, idleHandles_);
 	LoadDivGraph("sozai/image/player/running.png", run_frame_num, run_frame_num, 1, sprite_size,sprite_size, runHandles_);
-	LoadDivGraph("sozai/image/player/to_run.png", run_frame_num, run_frame_num, 1, sprite_size,sprite_size, runHandles_);
+	LoadDivGraph("sozai/image/player/to_run.png", to_run_frame_num, to_run_frame_num, 1, sprite_size,sprite_size, toRunHandles_);
 }
 
 void Player::End()
@@ -224,7 +225,7 @@ void Player::Update(Input& input)
 	++animFrame_;//アニメーション用のカウンタは、状態に関係なく毎フレーム進める
 
 	//今のアニメーションごとに、次に再生するアニメーションを決める
-	const bool isMoving = std::abs(velX_) >= run_anim_threshold;//走るくらいの速さで動いて言えるか
+	const bool isMoving = std::abs(velX_) >= run_anim_threshold;//走るくらいの速さで動いているか
 	Anim nextAnim = anim_;//基本は、今のアニメーションのまま
 	switch (anim_) {
 	case Anim::idle:
@@ -240,7 +241,7 @@ void Player::Update(Input& input)
 		{
 			nextAnim = Anim::idle;
 		}
-		else if(IsAnimEnd)
+		else if(IsAnimEnd(to_run_frame_num,to_run_anim_speed))
 		{
 			nextAnim = Anim::run;
 		}
