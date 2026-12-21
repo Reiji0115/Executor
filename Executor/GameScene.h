@@ -11,6 +11,7 @@ class Boss;
 class GameScene : public Scene
 {
 private:
+	//プレイヤーの状態の種類
 	enum class GuardResult {
 		none,//表示なし
 		just,//ジャストガード成功
@@ -21,6 +22,7 @@ private:
 	std::shared_ptr<Player>player_;//プレイヤー
 	std::shared_ptr<Boss>boss_;//ボス
 	GuardResult guardResult_ = GuardResult::none;//直前のガード結果
+
 	int guardResultFrame_ = 0;//ガード結果表示の残りフレーム数
 public:
 	GameScene(SceneController& controller);

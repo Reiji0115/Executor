@@ -11,16 +11,25 @@ class Input;
 class Player : public Actor
 {
 private:
+	//プレイヤーのアニメーションの種類
+	enum class Anim {
+		idle,//待機
+		run,//走りループ
+	};
+
 	float posX_ = 0.0f;//プレイヤーのX座標
 	float posY_ = 0.0f;//プレイヤーのY座標
 	float velX_ = 0.0f;//プレイヤーのX方向の速度
 	float velY_ = 0.0f;//プレイヤーのY方向の速度
 	int facingDir_ = 1;//プレイヤーが向いている方向(右が1、左が-1)
 	int idleHandles_[6] = {};//待機アニメーションの画像ハンドル(6コマ分)
+	int runHandles_[8] = {};//走りループアニメーションの画像ハンドル(8コマ分)
 	bool isGround_ = false;//床に立っているか
 	int frame_ = 0;//状態ごとのフレームカウンタ
 	int gauge_ = 0;//必殺技ゲージ(0~gauge_max)
 	int animFrame_ = 0;//アニメーション用のフレームカウンタ(毎フレーム1ずつ増える)
+
+	Anim anim_ = Anim::idle;
 
 	//「Playerのメンバ関数で、引数がInput&、戻り値がvoid」の関数をさすポインタの型
 	using UpdateFunc_t = void (Player::*)(Input&);

@@ -23,6 +23,9 @@ constexpr int sprite_feet_margin = 12;//スプライトの1コマの、足元よ
 constexpr int idle_frame_num = 6;//待機アニメーションのコマ数
 constexpr double draw_scale = 2.0;//スプライトを描く時の拡大率
 constexpr int idle_anim_speed = 8;//待機アニメーションの1コマを何フレーム表示するか(数値が小さいほどすぐ切り替わる)
+constexpr int run_frame_num = 8;//走りループのコマ数
+constexpr int run_anim_speed = 5;//走りループの1コマを何フレーム表示するか
+constexpr float run_anim_threshold = 1.0f;//横の速さがこれより大きいと、走りアニメーションにする
 
 void Player::NormalUpdate(Input& input)
 {
@@ -191,9 +194,11 @@ void Player::Init()
 	frame_ = 0;
 	gauge_ = 0;
 	animFrame_ = 0;
+	Anim anim_ = Anim::idle;
 	update_ = &Player::NormalUpdate;//最初は通常状態から
 	
 	LoadDivGraph("sozai/image/player/idle.png", idle_frame_num, idle_frame_num, 1, sprite_size,sprite_size, idleHandles_);
+	LoadDivGraph("sozai/image/player/running.png", run_frame_num, run_frame_num, 1, sprite_size,sprite_size, runHandles_);
 }
 
 void Player::End()
@@ -205,6 +210,19 @@ void Player::Update(Input& input)
 	(this->*update_)(input);
 
 	++animFrame_;//アニメーション用のカウンタは、状態に関係なく毎フレーム進める
+
+//横移動の速さで、次に再生するアニメーションを決める
+	Anim nextAnim = Anim::idle;
+	if (velX_ >= run_anim_threshold)
+	{
+		nextAnim = Anim::run;
+	}
+	//アニメーションが切り替わったら、1コマ目から再生し直す
+	if (Anim nextAnim != Anim anim_)
+	{
+		anim_ = nextAnim;
+		animFrame_ = 0;
+	}
 }
 
 void Player::Draw()
