@@ -11,7 +11,7 @@ class Boss;
 class GameScene : public Scene
 {
 private:
-	//プレイヤーの状態の種類
+	//ガード結果の表示の種類
 	enum class GuardResult {
 		none,//表示なし
 		just,//ジャストガード成功

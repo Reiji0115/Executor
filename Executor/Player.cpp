@@ -3,6 +3,7 @@
 #include"Application.h"
 #include"Input.h"
 #include<algorithm>
+#include<cmath>
 
 constexpr float gravity = 0.5f;//1フレームごとに下向きに加える速度
 constexpr float jump_power = -10.0f;//ジャンプした瞬間の上向きの速度
@@ -194,7 +195,7 @@ void Player::Init()
 	frame_ = 0;
 	gauge_ = 0;
 	animFrame_ = 0;
-	Anim anim_ = Anim::idle;
+	anim_ = Anim::idle;
 	update_ = &Player::NormalUpdate;//最初は通常状態から
 	
 	LoadDivGraph("sozai/image/player/idle.png", idle_frame_num, idle_frame_num, 1, sprite_size,sprite_size, idleHandles_);
@@ -211,14 +212,14 @@ void Player::Update(Input& input)
 
 	++animFrame_;//アニメーション用のカウンタは、状態に関係なく毎フレーム進める
 
-//横移動の速さで、次に再生するアニメーションを決める
+	//横移動の速さで、次に再生するアニメーションを決める
 	Anim nextAnim = Anim::idle;
-	if (velX_ >= run_anim_threshold)
+	if (std::abs(velX_) >= run_anim_threshold)
 	{
 		nextAnim = Anim::run;
 	}
 	//アニメーションが切り替わったら、1コマ目から再生し直す
-	if (Anim nextAnim != Anim anim_)
+	if (nextAnim != anim_)
 	{
 		anim_ = nextAnim;
 		animFrame_ = 0;
@@ -242,7 +243,7 @@ void Player::Draw()
 		const float feetY = posY_ + player_half_size;//画面での足元のY
 		const float centerToFeet = ((sprite_size - sprite_feet_margin) - sprite_size / 2) * draw_scale;//画面での、画面の真ん中から足元までの距離
 		const float centerY = feetY - centerToFeet;//画像の真ん中のY(足元から上なので引く)
-		//今のアニメーション居合わせて、描く画像を選ぶ
+		//今のアニメーションに合わせて、描く画像を選ぶ
 		int handle = idleHandles_[0];
 		switch (anim_) {
 		case Anim::idle:
