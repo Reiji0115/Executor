@@ -27,7 +27,7 @@ constexpr int idle_anim_speed = 8;//待機アニメーションの1コマを何�
 constexpr int run_frame_num = 8;//走りループのコマ数
 constexpr int run_anim_speed = 5;//走りループの1コマを何フレーム表示するか
 constexpr float run_anim_threshold = 1.0f;//横の速さがこれより大きいと、走りアニメーションにする
-constexpr int to_run_anim_speed = 8;//走り始めの1コマを何フレーム表示するか
+constexpr int to_run_anim_speed = 4;//走り始めの1コマを何フレーム表示するか
 constexpr int to_run_frame_num = 3;//走り始めのコマ数
 
 void Player::NormalUpdate(Input& input)
