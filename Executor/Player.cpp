@@ -261,6 +261,7 @@ void Player::Update(Input& input)
 		{
 			nextAnim = Anim::idle;
 		}
+		break;
 	}
 	
 	//アニメーションが切り替わったら、1コマ目から再生しなおす
@@ -302,7 +303,7 @@ void Player::Draw()
 			handle = toRunHandles_[(std::min)(animFrame_ / to_run_anim_speed, to_run_frame_num - 1)];
 			break;
 		case Anim::break_run:
-			handle = breakRunHandles_[(std::min)(animFrame_ / break_run_anim_speed, break_run_anim_speed - 1)];
+			handle = breakRunHandles_[(std::min)(animFrame_ / break_run_anim_speed, break_run_frame_num - 1)];
 			break;
 		}
 
