@@ -239,7 +239,7 @@ void Player::Update(Input& input)
 		}
 		break;
 	case Anim::to_run:
-		//走りはじめ → 途中で止まったら待機へ、最後まで再生したら走りループへ
+		//走りはじめ → 途中で止まったら走り終わりへ、最後まで再生したら走りループへ
 		if (!isMoving)
 		{
 			nextAnim = Anim::break_run;
@@ -250,14 +250,19 @@ void Player::Update(Input& input)
 		}
 		break;
 	case Anim::run:
-		//走りループ → 止まったら待機へ
+		//走りループ → 止まったら走り終わりへ
 		if (!isMoving)
 		{
 			nextAnim = Anim::break_run;
 		}
 		break;
 	case Anim::break_run:
-		if (IsAnimEnd(break_run_frame_num,break_run_anim_speed))
+		//走り終わり → 途中でまた動き出したら走りはじめへ、最後まで再生したら待機へ
+		if (isMoving)
+		{
+			nextAnim = Anim::to_run;
+		}
+		else if (IsAnimEnd(break_run_frame_num,break_run_anim_speed))
 		{
 			nextAnim = Anim::idle;
 		}
@@ -303,6 +308,7 @@ void Player::Draw()
 			handle = toRunHandles_[(std::min)(animFrame_ / to_run_anim_speed, to_run_frame_num - 1)];
 			break;
 		case Anim::break_run:
+			//1回だけのアニメーションなので「%」は使わない。念のため最後のコマより先に行かないようにする
 			handle = breakRunHandles_[(std::min)(animFrame_ / break_run_anim_speed, break_run_frame_num - 1)];
 			break;
 		}
