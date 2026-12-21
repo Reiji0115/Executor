@@ -242,7 +242,16 @@ void Player::Draw()
 		const float feetY = posY_ + player_half_size;//画面での足元のY
 		const float centerToFeet = ((sprite_size - sprite_feet_margin) - sprite_size / 2) * draw_scale;//画面での、画面の真ん中から足元までの距離
 		const float centerY = feetY - centerToFeet;//画像の真ん中のY(足元から上なので引く)
-		const int animIndex = (animFrame_ / idle_anim_speed) % idle_frame_num;//今は何コマ目か(0～5を繰り返す)
+		//今のアニメーション居合わせて、描く画像を選ぶ
+		int handle = idleHandles_[0];
+		switch (anim_) {
+		case Anim::idle:
+			handle = idleHandles_[(animFrame_ / idle_anim_speed) % idle_frame_num];
+			break;
+		case Anim::run:
+			handle = runHandles_[(animFrame_ / run_anim_speed) % run_frame_num];
+			break;
+		}
 
 		// プレイヤーの画像を描画
 		DrawRotaGraph(
@@ -250,7 +259,7 @@ void Player::Draw()
 			static_cast<int>(centerY),
 			draw_scale,
 			0.0,
-			idleHandles_[animIndex],
+			handle,
 			TRUE,
 			facingDir_ == -1
 		);
