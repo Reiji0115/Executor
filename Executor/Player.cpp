@@ -182,6 +182,14 @@ void Player::Move(Input& input, float speedRate)
 	}
 }
 
+bool Player::IsAnimEnd(int frameNum, INT animSpeed) const
+{
+	if ()
+	{
+
+	}
+}
+
 void Player::Init()
 {
 	const auto& wsize =
@@ -200,6 +208,7 @@ void Player::Init()
 	
 	LoadDivGraph("sozai/image/player/idle.png", idle_frame_num, idle_frame_num, 1, sprite_size,sprite_size, idleHandles_);
 	LoadDivGraph("sozai/image/player/running.png", run_frame_num, run_frame_num, 1, sprite_size,sprite_size, runHandles_);
+	LoadDivGraph("sozai/image/player/to_run.png", run_frame_num, run_frame_num, 1, sprite_size,sprite_size, runHandles_);
 }
 
 void Player::End()
@@ -212,13 +221,37 @@ void Player::Update(Input& input)
 
 	++animFrame_;//アニメーション用のカウンタは、状態に関係なく毎フレーム進める
 
-	//横移動の速さで、次に再生するアニメーションを決める
-	Anim nextAnim = Anim::idle;
-	if (std::abs(velX_) >= run_anim_threshold)
-	{
-		nextAnim = Anim::run;
+	//今のアニメーションごとに、次に再生するアニメーションを決める
+	const bool isMoving = std::abs(velX_) >= run_anim_threshold;//走るくらいの速さで動いて言えるか
+	Anim nextAnim = anim_;//基本は、今のアニメーションのまま
+	switch (anim_) {
+	case Anim::idle:
+		//待機 → 動き出したら、走りはじめへ
+		if (isMoving)
+		{
+			nextAnim = Anim::to_run;
+		}
+		break;
+	case Anim::to_run:
+		//走りはじめ → 途中で止まったら待機へ、最後まで再生したら走りループへ
+		if (!isMoving)
+		{
+			nextAnim = Anim::idle;
+		}
+		else if(IsAnimEnd)
+		{
+			nextAnim = Anim::run;
+		}
+		break;
+	case Anim::run:
+		//走りループ → 止まったら待機へ
+		if (!isMoving)
+		{
+			nextAnim = Anim::idle;
+		}
+		break;
 	}
-	//アニメーションが切り替わったら、1コマ目から再生し直す
+	//アニメーションが切り替わったら、1コマ目から再生しなおす
 	if (nextAnim != anim_)
 	{
 		anim_ = nextAnim;

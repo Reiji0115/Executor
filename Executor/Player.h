@@ -15,6 +15,7 @@ private:
 	enum class Anim {
 		idle,//待機
 		run,//走りループ
+		to_run,//走りはじめ
 	};
 
 	float posX_ = 0.0f;//プレイヤーのX座標
@@ -24,6 +25,7 @@ private:
 	int facingDir_ = 1;//プレイヤーが向いている方向(右が1、左が-1)
 	int idleHandles_[6] = {};//待機アニメーションの画像ハンドル(6コマ分)
 	int runHandles_[8] = {};//走りループアニメーションの画像ハンドル(8コマ分)
+	int toRunHandles_[3] = {};//走り始めアニメーションの画像ハンドル(3コマ分)
 	bool isGround_ = false;//床に立っているか
 	int frame_ = 0;//状態ごとのフレームカウンタ
 	int gauge_ = 0;//必殺技ゲージ(0~gauge_max)
@@ -66,6 +68,14 @@ private:
 	/// <param name="input">入力情報</param>
 	/// <param name="speedRate">最高速度に掛ける倍率(ガード中は遅くするため)</param>
 	void Move(Input& input, float speedRate);
+
+	/// <summary>
+	/// 今のアニメーション(1回だけ再生するもの)を、最後まで再生し終わったか？
+	/// </summary>
+	/// <param name="frameNum">そのアニメーションのコマ数</param>
+	/// <param name="animSpeed">そのアニメーションの、1コマを何フレーム表示するか</param>
+	/// <returns>true:最後まで再生した / false:まだ途中</returns>
+	bool IsAnimEnd(int frameNum, INT animSpeed)const;
 public:
 	void Init()override;
 	void End()override;
