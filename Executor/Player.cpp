@@ -31,6 +31,8 @@ constexpr int to_run_anim_speed = 4;//走り始めの1コマを何フレーム�
 constexpr int to_run_frame_num = 3;//走り始めのコマ数
 constexpr int break_run_anim_speed = 3;//走り終わりの1コマを何フレーム表示するか
 constexpr int break_run_frame_num = 7;//走り終わりのコマ数
+constexpr int turn_anim_speed = 3;//ターンの1コマを何フレーム表示するか
+constexpr int turn_frame_num = 4;//ターンのコマ数
 
 void Player::NormalUpdate(Input& input)
 {
@@ -215,6 +217,7 @@ void Player::Init()
 	LoadDivGraph("sozai/image/player/running.png", run_frame_num, run_frame_num, 1, sprite_size,sprite_size, runHandles_);
 	LoadDivGraph("sozai/image/player/to_run.png", to_run_frame_num, to_run_frame_num, 1, sprite_size,sprite_size, toRunHandles_);
 	LoadDivGraph("sozai/image/player/break_run.png", break_run_frame_num, break_run_frame_num, 1, sprite_size, sprite_size, breakRunHandles_);
+	LoadDivGraph("sozai/image/player/turn.png", break_run_frame_num, break_run_frame_num, 1, sprite_size, sprite_size, breakRunHandles_);
 }
 
 void Player::End()
@@ -222,6 +225,9 @@ void Player::End()
 }
 void Player::Update(Input& input)
 {
+	//状態の関数を呼ぶ前の向きを覚えておく(読んだ後と比べて、振り向いたかを調べるため)
+	const int prevFacinDir = facingDir_;
+
 	//update_がさしている「今の状態の関数」を呼ぶ
 	(this->*update_)(input);
 
@@ -229,6 +235,7 @@ void Player::Update(Input& input)
 
 	//今のアニメーションごとに、次に再生するアニメーションを決める
 	const bool isMoving = std::abs(velX_) >= run_anim_threshold;//走るくらいの速さで動いているか
+	const bool isTurned = facingDir_ != prevFacinDir;//このフレームで振り向いたか
 	Anim nextAnim = anim_;//基本は、今のアニメーションのまま
 	switch (anim_) {
 	case Anim::idle:
@@ -240,7 +247,11 @@ void Player::Update(Input& input)
 		break;
 	case Anim::to_run:
 		//走りはじめ → 途中で止まったら走り終わりへ、最後まで再生したら走りループへ
-		if (!isMoving)
+		if ()
+		{
+			nextAnim = Anim::turn;
+		}
+		else if (!isMoving)
 		{
 			nextAnim = Anim::break_run;
 		}
@@ -251,7 +262,11 @@ void Player::Update(Input& input)
 		break;
 	case Anim::run:
 		//走りループ → 止まったら走り終わりへ
-		if (!isMoving)
+		if ()
+		{
+			nextAnim = Anim::turn;
+		}
+		else if (!isMoving)
 		{
 			nextAnim = Anim::break_run;
 		}
@@ -265,6 +280,21 @@ void Player::Update(Input& input)
 		else if (IsAnimEnd(break_run_frame_num,break_run_anim_speed))
 		{
 			nextAnim = Anim::idle;
+		}
+		break;
+	case Anim::turn:
+		//ターン → ターン中にまた逆の方向を向いたらターンへ、途中で動きを止めたら走り終わりへ、最後まで再生したら走りループへ
+		if (facingDir_)
+		{
+			nextAnim = Anim::turn;
+		}
+		else if (!isMoving)
+		{
+			nextAnim = Anim::break_run;
+		}
+		else if (IsAnimEnd(turn_frame_num, turn_anim_speed))
+		{
+			nextAnim = Anim::run;
 		}
 		break;
 	}
@@ -296,6 +326,7 @@ void Player::Draw()
 		const float centerY = feetY - centerToFeet;//画像の真ん中のY(足元から上なので引く)
 		//今のアニメーションに合わせて、描く画像を選ぶ
 		int handle = idleHandles_[0];
+		bool isReverse = facingDir_ == -1;//基本は「左を向いていたら反転」
 		switch (anim_) {
 		case Anim::idle:
 			handle = idleHandles_[(animFrame_ / idle_anim_speed) % idle_frame_num];
@@ -311,6 +342,8 @@ void Player::Draw()
 			//1回だけのアニメーションなので「%」は使わない。念のため最後のコマより先に行かないようにする
 			handle = breakRunHandles_[(std::min)(animFrame_ / break_run_anim_speed, break_run_frame_num - 1)];
 			break;
+		case Anim::turn:
+			handle = turnHandles_[(std::min)(animFrame_ / turn_anim_speed, turn_frame_num - 1)];
 		}
 
 		// プレイヤーの画像を描画
@@ -321,7 +354,7 @@ void Player::Draw()
 			0.0,
 			handle,
 			TRUE,
-			facingDir_ == -1
+			isReverse
 		);
 	}
 
