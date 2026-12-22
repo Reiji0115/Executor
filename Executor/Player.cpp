@@ -31,7 +31,7 @@ constexpr int to_run_anim_speed = 4;//走り始めの1コマを何フレーム�
 constexpr int to_run_frame_num = 3;//走り始めのコマ数
 constexpr int break_run_anim_speed = 3;//走り終わりの1コマを何フレーム表示するか
 constexpr int break_run_frame_num = 7;//走り終わりのコマ数
-constexpr int turn_anim_speed = 3;//ターンの1コマを何フレーム表示するか
+constexpr int turn_anim_speed = 5;//ターンの1コマを何フレーム表示するか
 constexpr int turn_frame_num = 4;//ターンのコマ数
 
 void Player::NormalUpdate(Input& input)
