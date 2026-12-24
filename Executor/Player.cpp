@@ -275,10 +275,12 @@ void Player::Update(Input& input)
 				}
 				break;
 			case Anim::jump_fall:
-				if (isGround_)
-				{
-					nextAnim = Anim::land;
-				}
+				//下降中 → そのまま
+				break;
+			default:
+				//それ以外(地面のアニメの落ち始めた。ゲーム開始時など) → 下降中へ
+				nextAnim = Anim::jump_fall;
+				break;
 			}
 		}
 	}
