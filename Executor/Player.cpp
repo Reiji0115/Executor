@@ -33,6 +33,14 @@ constexpr int break_run_anim_speed = 3;//走り終わりの1コマを何フレ�
 constexpr int break_run_frame_num = 7;//走り終わりのコマ数
 constexpr int turn_anim_speed = 5;//ターンの1コマを何フレーム表示するか
 constexpr int turn_frame_num = 4;//ターンのコマ数
+constexpr int jump_up_anim_speed = 8;//ジャンプ上昇中の1コマを何フレーム表示するか
+constexpr int jump_up_frame_num = 3;//ジャンプ上昇中のコマ数
+constexpr int fall_start_anim_speed = 6;//落ち始めの1コマを何フレーム表示するか
+constexpr int fall_start_frame_num = 3;//落ち始めのコマ数
+constexpr int jump_fall_anim_speed = 6;//下降中の1コマを何フレーム表示するか
+constexpr int jump_fall_frame_num = 3;//下降中のコマ数
+constexpr int land_anim_speed = 6;//着地の1コマを何フレーム表示するか
+constexpr int land_frame_num = 5;//着地のコマ数
 
 void Player::NormalUpdate(Input& input)
 {
@@ -218,11 +226,16 @@ void Player::Init()
 	LoadDivGraph("sozai/image/player/to_run.png", to_run_frame_num, to_run_frame_num, 1, sprite_size,sprite_size, toRunHandles_);
 	LoadDivGraph("sozai/image/player/break_run.png", break_run_frame_num, break_run_frame_num, 1, sprite_size, sprite_size, breakRunHandles_);
 	LoadDivGraph("sozai/image/player/turn.png", turn_frame_num, turn_frame_num, 1, sprite_size, sprite_size, turnHandles_);
+	LoadDivGraph("sozai/image/player/jump_up.png", jump_up_frame_num, jump_up_frame_num, 1, sprite_size, sprite_size, jumpUpHandles_);
+	LoadDivGraph("sozai/image/player/fall_start.png", fall_start_frame_num, fall_start_frame_num, 1, sprite_size, sprite_size, fallStartHandles_);
+	LoadDivGraph("sozai/image/player/jump_fall.png", jump_fall_frame_num, jump_fall_frame_num, 1, sprite_size, sprite_size, jumpFallHandles_);
+	LoadDivGraph("sozai/image/player/land.png", land_frame_num, land_frame_num, 1, sprite_size, sprite_size, landHandles_);
 }
 
 void Player::End()
 {
 }
+
 void Player::Update(Input& input)
 {
 	//状態の関数を呼ぶ前の向きを覚えておく(呼んだ後と比べて、振り向いたかを調べるため)
@@ -237,69 +250,104 @@ void Player::Update(Input& input)
 	const bool isMoving = std::abs(velX_) >= run_anim_threshold;//走るくらいの速さで動いているか
 	const bool isTurned = facingDir_ != prevFacingDir;//このフレームで振り向いたか
 	Anim nextAnim = anim_;//基本は、今のアニメーションのまま
-	switch (anim_) {
-	case Anim::idle:
-		//待機 → 動き出したら、走りはじめへ
-		if (isMoving)
+
+	if (!isGround_)
+	{
+		//空中にいるとき
+		if (velY_ < 0.0f)
 		{
-			nextAnim = Anim::to_run;
+			//上がっている間は、ずっと上昇中
+			nextAnim = Anim::jump_up;
 		}
-		break;
-	case Anim::to_run:
-		//走りはじめ → 振り向いたらターンへ、途中で止まったら走り終わりへ、最後まで再生したら走りループへ
-		if (isTurned)
+		else
 		{
-			nextAnim = Anim::turn;
+			//落ちているとき
+			switch (anim_) {
+			case Anim::jump_up:
+				// 上昇中 → 落ち始めた瞬間なので、落ち始めへ
+				nextAnim = Anim::fall_start;
+				break;
+			case Anim::fall_start:
+				//落ち始め → 最後まで再生したら、下降中へ
+				if (IsAnimEnd(fall_start_frame_num, fall_start_anim_speed))
+				{
+					nextAnim = Anim::jump_fall;
+				}
+				break;
+			case Anim::jump_fall:
+				if (isGround_)
+				{
+					nextAnim = Anim::land;
+				}
+			}
 		}
-		else if (!isMoving)
-		{
-			nextAnim = Anim::break_run;
-		}
-		else if(IsAnimEnd(to_run_frame_num,to_run_anim_speed))
-		{
-			nextAnim = Anim::run;
-		}
-		break;
-	case Anim::run:
-		//走りループ → 振り向いたらターンへ、止まったら走り終わりへ
-		if (isTurned)
-		{
-			nextAnim = Anim::turn;
-		}
-		else if (!isMoving)
-		{
-			nextAnim = Anim::break_run;
-		}
-		break;
-	case Anim::break_run:
-		//走り終わり → 途中でまた動き出したら走りはじめへ、最後まで再生したら待機へ
-		if (isMoving)
-		{
-			nextAnim = Anim::to_run;
-		}
-		else if (IsAnimEnd(break_run_frame_num,break_run_anim_speed))
-		{
-			nextAnim = Anim::idle;
-		}
-		break;
-	case Anim::turn:
-		//ターン → ターン中にまた振り向いたらanimFrame_を0に戻して最初から再生しなおす、途中で動きを止めたら走り終わりへ、最後まで再生したら走りループへ
-		if (isTurned)
-		{
-			animFrame_ = 0;//もう一度、最初から振り向く
-		}
-		else if (IsAnimEnd(turn_frame_num, turn_anim_speed))
-		{
+	}
+	else
+	{
+		switch (anim_) {
+		case Anim::idle:
+			//待機 → 動き出したら、走りはじめへ
 			if (isMoving)
 			{
-				nextAnim = Anim::run;
+				nextAnim = Anim::to_run;
 			}
-			else
+			break;
+		case Anim::to_run:
+			//走りはじめ → 振り向いたらターンへ、途中で止まったら走り終わりへ、最後まで再生したら走りループへ
+			if (isTurned)
+			{
+				nextAnim = Anim::turn;
+			}
+			else if (!isMoving)
 			{
 				nextAnim = Anim::break_run;
 			}
+			else if (IsAnimEnd(to_run_frame_num, to_run_anim_speed))
+			{
+				nextAnim = Anim::run;
+			}
+			break;
+		case Anim::run:
+			//走りループ → 振り向いたらターンへ、止まったら走り終わりへ
+			if (isTurned)
+			{
+				nextAnim = Anim::turn;
+			}
+			else if (!isMoving)
+			{
+				nextAnim = Anim::break_run;
+			}
+			break;
+		case Anim::break_run:
+			//走り終わり → 途中でまた動き出したら走りはじめへ、最後まで再生したら待機へ
+			if (isMoving)
+			{
+				nextAnim = Anim::to_run;
+			}
+			else if (IsAnimEnd(break_run_frame_num, break_run_anim_speed))
+			{
+				nextAnim = Anim::idle;
+			}
+			break;
+		case Anim::turn:
+			//ターン → ターン中にまた振り向いたらanimFrame_を0に戻して最初から再生しなおす、途中で動きを止めたら走り終わりへ、最後まで再生したら走りループへ
+			if (isTurned)
+			{
+				animFrame_ = 0;//もう一度、最初から振り向く
+			}
+			else if (IsAnimEnd(turn_frame_num, turn_anim_speed))
+			{
+				if (isMoving)
+				{
+					nextAnim = Anim::run;
+				}
+				else
+				{
+					nextAnim = Anim::break_run;
+				}
+			}
+			break;
 		}
-		break;
 	}
 	
 	//アニメーションが切り替わったら、1コマ目から再生しなおす

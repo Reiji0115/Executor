@@ -18,6 +18,10 @@ private:
 		to_run,//走りはじめ
 		break_run,//走り終わり
 		turn,//ターン
+		jump_up,//ジャンプ上昇中
+		fall_start,//下降開始
+		jump_fall,//ジャンプ下降中
+		land,//着地
 	};
 
 	float posX_ = 0.0f;//プレイヤーのX座標
@@ -30,6 +34,10 @@ private:
 	int toRunHandles_[3] = {};//走り始めアニメーションの画像ハンドル(3コマ分)
 	int breakRunHandles_[7] = {};//走り終わりアニメーションの画像ハンドル(7コマ分)
 	int turnHandles_[4] = {};//ターンアニメーションの画像ハンドル(4コマ分)
+	int jumpUpHandles_[3] = {};//ジャンプ上昇中アニメーションの画像ハンドル(3コマ分)
+	int fallStartHandles_[3] = {};//下降開始アニメーションの画像ハンドル(3コマ分)
+	int jumpFallHandles_[3] = {};//下降中アニメーションの画像ハンドル(3コマ分)
+	int landHandles_[5] = {};//着地アニメーションの画像ハンドル(5コマ分)
 	bool isGround_ = false;//床に立っているか
 	int frame_ = 0;//状態ごとのフレームカウンタ
 	int gauge_ = 0;//必殺技ゲージ(0~gauge_max)
