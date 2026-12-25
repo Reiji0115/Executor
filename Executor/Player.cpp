@@ -399,6 +399,18 @@ void Player::Draw()
 			handle = turnHandles_[(std::min)(animFrame_ / turn_anim_speed, turn_frame_num - 1)];
 			isReverse = facingDir_ == 1;
 			break;
+		case Anim::jump_up:
+			handle = jumpUpHandles_[(animFrame_ / jump_up_anim_speed) % jump_up_frame_num];
+			break;
+		case Anim::fall_start:
+			handle = fallStartHandles_[(std::min)(animFrame_ / fall_start_anim_speed, fall_start_frame_num - 1)];
+			break;
+		case Anim::jump_fall:
+			handle = jumpFallHandles_[(animFrame_ / jump_fall_anim_speed) % jump_fall_frame_num];
+			break;
+		case Anim::land:
+			handle = landHandles_[(std::min)(animFrame_ / land_anim_speed, land_frame_num - 1)];
+			break;
 		}
 
 		// プレイヤーの画像を描画
