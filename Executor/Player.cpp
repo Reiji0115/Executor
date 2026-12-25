@@ -278,7 +278,7 @@ void Player::Update(Input& input)
 				//下降中 → そのまま
 				break;
 			default:
-				//それ以外(地面のアニメの落ち始めた。ゲーム開始時など) → 下降中へ
+				//それ以外(地面のアニメのまま落ち始めた。ゲーム開始時など) → 下降中へ
 				nextAnim = Anim::jump_fall;
 				break;
 			}
@@ -348,6 +348,23 @@ void Player::Update(Input& input)
 					nextAnim = Anim::break_run;
 				}
 			}
+			break;
+		case Anim::land:
+			//着地 → 途中で動き出したら走りループへ、最後まで再生したらidleへ
+			if (isMoving)
+			{
+				nextAnim = Anim::run;
+			}
+			else if (IsAnimEnd(land_frame_num, land_anim_speed))
+			{
+				nextAnim = Anim::idle;
+			}
+			break;
+		case Anim::jump_up:
+		case Anim::fall_start:
+		case Anim::jump_fall:
+			//空中のアニメーションのまま床についた → 着地へ
+			nextAnim = Anim::land;
 			break;
 		}
 	}
