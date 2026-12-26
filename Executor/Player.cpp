@@ -12,6 +12,8 @@ constexpr float move_response = 0.2f;//現在速度を目標速度へ近づけ�
 constexpr float guard_move_rate = 0.3f;//ガード中の移動速度の倍率
 constexpr int player_half_size = 25;//playerの描画サイズの半分
 constexpr int just_guard_frame = 12;//ジャストガード受付中のフレーム数
+constexpr int guard_frame = 30;//通常ガードが続く時間(0.5秒。これを過ぎるとガードは解除される)
+constexpr int guard_break_frame = 30;//ガードを崩されて動けない時間(0.5秒)
 constexpr float parry_radius = 40.0f;//弾き判定の半径
 constexpr float parry_offset = 45.0f;//プレイヤー中心から前方へずらす距離
 constexpr int gauge_max = 100;//必殺技ゲージの最大値
@@ -84,10 +86,24 @@ void Player::GuardUpdate(Input& input)
 	Move(input, guard_move_rate);
 
 	//ボタンを話したら通常状態へ戻る
-	if (!input.IsPressed("parry"))
+	if (!input.IsPressed("parry") || --frame_ < 0)
 	{
 		update_ = &Player::NormalUpdate;
 	}
+}
+
+void Player::GuardBreakUpdate(Input& input)
+{
+	//動けないが、重力や床の処理は必要なのでMoveは呼ぶ(速度の倍率を0にする)
+	Move(input, 0.0f);
+
+	//frame_が残っている間は、この状態のまま
+	if (--frame_ > 0)
+	{
+		return;
+	}
+	//時間が終わったら通常状態へ戻る
+	update_ = &Player::NormalUpdate;
 }
 
 void Player::IaiStanceUpdate(Input& input)

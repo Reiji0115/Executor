@@ -97,7 +97,7 @@ void GameScene::Draw()
 		DrawString(0, 64, "[JUST GUARD]", GetColor(0, 255, 255));
 		break;
 	case GuardResult::guard:
-		DrawString(0, 64, "[GUARD]", GetColor(0, 100, 255));
+		DrawString(0, 64, "[GUARD BREAK]", GetColor(0, 100, 255));
 		break;
 	default:
 

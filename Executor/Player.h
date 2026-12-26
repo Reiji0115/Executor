@@ -63,6 +63,8 @@ private:
 	/// </summary>
 	void GuardUpdate(Input& input);
 
+	void GuardBreakUpdate(Input& input);
+
 	/// <summary>
 	/// 居合の構え中(居合ボタンを押し続けている。動けない。話すと抜刀)
 	/// </summary>
