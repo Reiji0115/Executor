@@ -74,6 +74,7 @@ void Player::JustGuardUpdate(Input& input)
 	if (input.IsPressed("parry"))
 	{
 		update_ = &Player::GuardUpdate;
+		frame_ = guard_frame;//通常ガードが続く時間をセット
 	}
 	else
 	{
@@ -85,7 +86,7 @@ void Player::GuardUpdate(Input& input)
 {
 	Move(input, guard_move_rate);
 
-	//ボタンを話したら通常状態へ戻る
+	//ボタンを離した、または通常ガードの時間が終わったら、通常状態へ戻る
 	if (!input.IsPressed("parry") || --frame_ < 0)
 	{
 		update_ = &Player::NormalUpdate;
@@ -547,6 +548,13 @@ void Player::OnJustGuard()
 {
 	//足した後の値と最大値の小さい方を入れる(最大値を超えないようにする)
 	gauge_ = (std::min)(gauge_ + just_guard_gauge, gauge_max);
+}
+
+void Player::OnGuardBroken()
+{
+	//ガードを崩された状態にして、動けない時間をセットする
+	update_ = &Player::GuardBreakUpdate;
+	frame_ = guard_break_frame;
 }
 
 bool Player::IsGaugeMax() const

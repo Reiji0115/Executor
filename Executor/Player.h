@@ -63,6 +63,10 @@ private:
 	/// </summary>
 	void GuardUpdate(Input& input);
 
+	/// <summary>
+	/// ガードを崩された(通常ガード中に攻撃を受けた。少しの間動けない)
+	/// </summary>
+	/// <param name="input"></param>
 	void GuardBreakUpdate(Input& input);
 
 	/// <summary>
@@ -119,6 +123,11 @@ public:
 	/// ジャストガードに成功したときに呼ぶ(必殺技ゲージが溜まる)
 	/// </summary>
 	void OnJustGuard();
+
+	/// <summary>
+	/// 通常ガードで攻撃を受けた時に呼ぶ(ガードを崩されて、少しの間動けなくなる)
+	/// </summary>
+	void OnGuardBroken();
 
 	/// <summary>
 	/// 必殺技ゲージが最大か？

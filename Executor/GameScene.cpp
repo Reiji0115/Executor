@@ -74,6 +74,7 @@ void GameScene::Update(Input& input)
 		if (player_->IsGuarding()) {
 			guardResult_ = GuardResult::guard;
 			guardResultFrame_ = guard_result_frame;
+			player_->OnGuardBroken();//通常ガードで受けたので、崩されて少しの間動けなくなる
 			boss_->OnAttackBlocked();
 			return;
 		}
