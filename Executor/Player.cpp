@@ -9,7 +9,7 @@ constexpr float gravity = 0.5f;//1フレームごとに下向きに加える速�
 constexpr float jump_power = -10.0f;//ジャンプした瞬間の上向きの速度
 constexpr float max_move_speed = 5.0f;//プレイヤーの横移動の最高速度
 constexpr float move_response = 0.2f;//現在速度を目標速度へ近づける割合
-constexpr float guard_move_rate = 0.3f;//ガード中の移動速度の倍率
+constexpr float guard_move_rate = 0.15f;//ガード中の移動速度の倍率(ガード中のループ素材は1枚で静止画だから、なるべく低くして違和感なくしたい)
 constexpr int player_half_size = 25;//playerの描画サイズの半分
 constexpr int just_guard_frame = 12;//ジャストガード受付中のフレーム数
 constexpr int guard_frame = 30;//通常ガードが続く時間(0.5秒。これを過ぎるとガードは解除される)
@@ -33,16 +33,27 @@ constexpr int to_run_anim_speed = 4;//走り始めの1コマを何フレーム�
 constexpr int to_run_frame_num = 3;//走り始めのコマ数
 constexpr int break_run_anim_speed = 3;//走り終わりの1コマを何フレーム表示するか
 constexpr int break_run_frame_num = 7;//走り終わりのコマ数
-constexpr int turn_anim_speed = 5;//ターンの1コマを何フレーム表示するか
+constexpr int turn_anim_speed = 6;//ターンの1コマを何フレーム表示するか
 constexpr int turn_frame_num = 4;//ターンのコマ数
 constexpr int jump_up_anim_speed = 8;//ジャンプ上昇中の1コマを何フレーム表示するか
 constexpr int jump_up_frame_num = 3;//ジャンプ上昇中のコマ数
-constexpr int fall_start_anim_speed = 6;//落ち始めの1コマを何フレーム表示するか
+constexpr int fall_start_anim_speed = 7;//落ち始めの1コマを何フレーム表示するか
 constexpr int fall_start_frame_num = 3;//落ち始めのコマ数
 constexpr int jump_fall_anim_speed = 6;//下降中の1コマを何フレーム表示するか
 constexpr int jump_fall_frame_num = 3;//下降中のコマ数
 constexpr int land_anim_speed = 6;//着地の1コマを何フレーム表示するか
 constexpr int land_frame_num = 5;//着地のコマ数
+constexpr int to_block_anim_speed = 3;//構え始めの1コマを何フレーム表示するか(4コマ×3=12フレームで、ジャスト受付と同じ長さ)
+constexpr int to_block_frame_num = 4;//構え始めのコマ数
+constexpr int blocking_anim_speed = 8;//ガード中の1コマを何フレーム表示するか(どうせ1コマなので、何にして見た目は変わらないから適当)
+constexpr int blocking_frame_num = 1;//ガード中のコマ数
+constexpr int block_anim_speed = 5;//ガード成功の1コマを何フレーム表示するか
+constexpr int block_frame_num = 4;//ガード成功のコマ数
+constexpr int break_block_anim_speed = 4;//崩されたの1コマを何フレーム表示するか(7コマ×4=28フレームで、崩されている30フレームに収まる)
+constexpr int break_block_frame_num = 7;//崩されたのコマ数
+constexpr int break_block_width = 66;//崩されたの1コマの幅(ほかより2px広い)
+constexpr int out_block_anim_speed = 4;//構え解除の1コマを何フレーム表示するか
+constexpr int out_block_frame_num = 2;//構え解除のコマ数
 
 void Player::NormalUpdate(Input& input)
 {
@@ -247,6 +258,11 @@ void Player::Init()
 	LoadDivGraph("sozai/image/player/fall_start.png", fall_start_frame_num, fall_start_frame_num, 1, sprite_size, sprite_size, fallStartHandles_);
 	LoadDivGraph("sozai/image/player/jump_fall.png", jump_fall_frame_num, jump_fall_frame_num, 1, sprite_size, sprite_size, jumpFallHandles_);
 	LoadDivGraph("sozai/image/player/land.png", land_frame_num, land_frame_num, 1, sprite_size, sprite_size, landHandles_);
+	LoadDivGraph("sozai/image/player/to_block.png", to_block_frame_num, to_block_frame_num, 1, sprite_size, sprite_size, toBlockHandles_);
+	LoadDivGraph("sozai/image/player/blocking.png", blocking_frame_num, blocking_frame_num, 1, sprite_size, sprite_size, blockingHandles_);
+	LoadDivGraph("sozai/image/player/block.png", block_frame_num, block_frame_num, 1, sprite_size, sprite_size, blockHandles_);
+	LoadDivGraph("sozai/image/player/break_block.png", break_block_frame_num, break_block_frame_num, 1, break_block_width, sprite_size, breakBlockHandles_);
+	LoadDivGraph("sozai/image/player/out_block.png", out_block_frame_num, out_block_frame_num, 1, sprite_size, sprite_size, outBlockHandles_);
 }
 
 void Player::End()
@@ -268,7 +284,61 @@ void Player::Update(Input& input)
 	const bool isTurned = facingDir_ != prevFacingDir;//このフレームで振り向いたか
 	Anim nextAnim = anim_;//基本は、今のアニメーションのまま
 
-	if (!isGround_)
+	if (update_ == &Player::GuardBreakUpdate)
+	{
+		//ガードを崩されている間は、ずっと崩されるアニメーション
+		nextAnim = Anim::break_block;
+	}
+	else if(IsJustGuarding() || IsGuarding())
+	{
+		//ガード中:今のアニメーションごとに決める
+		switch (anim_) {
+		case Anim::to_block:
+			//構え始め → 最後まで再生したら、ガード中のループへ
+			if (IsAnimEnd(to_block_frame_num, to_block_anim_speed))
+			{
+				nextAnim = Anim::blocking;
+			}
+			break;
+		case Anim::block:
+			//ガード成功 → 最後まで再生したら、ガード中のループへ
+			if (IsAnimEnd(block_frame_num, block_anim_speed))
+			{
+				nextAnim = Anim::blocking;
+			}
+			break;
+		case Anim::blocking:
+			//ガード中のループ → そのまま
+			break;
+		default:
+			//それ以外(ガードを始めた瞬間) → 構え始めへ
+			nextAnim = Anim::to_block;
+			break;
+		}
+	}
+	else if (anim_ == Anim::block && !IsAnimEnd(block_frame_num, block_anim_speed))
+	{
+		//ガード成功の途中は、ガードをやめても最後まで再生する(何もしない=今のまま)
+	}
+	else if (anim_ == Anim::to_block || anim_ == Anim::blocking || anim_ == Anim::block)
+	{
+		//ガードをやめた(ボタンを離した、もしくは時間切れ) → 構え解除へ
+		nextAnim = Anim::out_block;
+	}
+	else if (anim_ == Anim::break_block)
+	{
+		//崩された状態が終わった → 待機へ
+		nextAnim = Anim::idle;
+	}
+	else if (anim_ == Anim::out_block)
+	{
+		//構え解除 → 最後まで再生したら、待機へ
+		if (IsAnimEnd(out_block_frame_num, out_block_anim_speed))
+		{
+			nextAnim = Anim::idle;
+		}
+	}
+	else if (!isGround_)
 	{
 		//空中にいるとき
 		if (velY_ < 0.0f)
@@ -445,6 +515,21 @@ void Player::Draw()
 		case Anim::land:
 			handle = landHandles_[(std::min)(animFrame_ / land_anim_speed, land_frame_num - 1)];
 			break;
+		case Anim::to_block:
+			handle = toBlockHandles_[(std::min)(animFrame_ / to_block_anim_speed, to_block_frame_num - 1)];
+			break;
+		case Anim::blocking:
+			handle = blockingHandles_[(animFrame_ / blocking_anim_speed) % blocking_frame_num];
+			break;
+		case Anim::block:
+			handle = blockHandles_[(std::min)(animFrame_ / block_anim_speed, block_frame_num - 1)];
+			break;
+		case Anim::break_block:
+			handle = breakBlockHandles_[(std::min)(animFrame_ / break_block_anim_speed, break_block_frame_num - 1)];
+			break;
+		case Anim::out_block:
+			handle = outBlockHandles_[(std::min)(animFrame_ / out_block_anim_speed, out_block_frame_num - 1)];
+			break;
 		}
 
 		// プレイヤーの画像を描画
@@ -548,6 +633,8 @@ void Player::OnJustGuard()
 {
 	//足した後の値と最大値の小さい方を入れる(最大値を超えないようにする)
 	gauge_ = (std::min)(gauge_ + just_guard_gauge, gauge_max);
+	anim_ = Anim::block;
+	animFrame_ = 0;
 }
 
 void Player::OnGuardBroken()

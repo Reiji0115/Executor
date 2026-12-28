@@ -22,6 +22,11 @@ private:
 		fall_start,//下降開始
 		jump_fall,//ジャンプ下降中
 		land,//着地
+		to_block,//構え始め
+		blocking,//ガード中のループ
+		block,//ガード成功
+		break_block,//ガードを崩された
+		out_block,//構え解除
 	};
 
 	float posX_ = 0.0f;//プレイヤーのX座標
@@ -38,6 +43,11 @@ private:
 	int fallStartHandles_[3] = {};//下降開始アニメーションの画像ハンドル(3コマ分)
 	int jumpFallHandles_[3] = {};//下降中アニメーションの画像ハンドル(3コマ分)
 	int landHandles_[5] = {};//着地アニメーションの画像ハンドル(5コマ分)
+	int toBlockHandles_[4] = {};//構え始めアニメーションの画像ハンドル(4コマ分)
+	int blockingHandles_[1] = {};//ガード中アニメーションの画像ハンドル(1コマ分)
+	int blockHandles_[4] = {};//ガード成功アニメーションの画像ハンドル(4コマ分)
+	int breakBlockHandles_[7] = {};//ガードを崩されたアニメーションの画像ハンドル(7コマ分)
+	int outBlockHandles_[2] = {};//構え解除アニメーションの画像ハンドル(2コマ分)
 	bool isGround_ = false;//床に立っているか
 	int frame_ = 0;//状態ごとのフレームカウンタ
 	int gauge_ = 0;//必殺技ゲージ(0~gauge_max)
@@ -93,7 +103,7 @@ private:
 	/// <param name="frameNum">そのアニメーションのコマ数</param>
 	/// <param name="animSpeed">そのアニメーションの、1コマを何フレーム表示するか</param>
 	/// <returns>true:最後まで再生した / false:まだ途中</returns>
-	bool IsAnimEnd(int frameNum, INT animSpeed)const;
+	bool IsAnimEnd(int frameNum, int animSpeed)const;
 public:
 	void Init()override;
 	void End()override;
