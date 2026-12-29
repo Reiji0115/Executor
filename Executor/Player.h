@@ -85,10 +85,14 @@ private:
 	void IaiStanceUpdate(Input& input);
 
 	/// <summary>
-	/// 居合切り中(前方に居合の判定が出ている。動けない)
+	/// 抜刀中(見切りの受付中。この間にボスの攻撃が来たら見切り成功。動けない)
 	/// </summary>
-	/// <param name="input"></param>
 	void IaiUpdate(Input& input);
+
+	/// <summary>
+	/// 居合の大技中(見切りに成功した後、前方に大技の判定が出ている。動けない)
+	/// </summary>
+	void IaiSlashUpdate(Input& input);
 	
 	/// <summary>
 	/// 移動・ジャンプ・重力・床の処理(どの状態でも共通)
@@ -140,6 +144,11 @@ public:
 	void OnGuardBroken();
 
 	/// <summary>
+	/// 居合の見切りに成功したときに呼ぶ(大技を出す)
+	/// </summary>
+	void OniaiCounter();
+
+	/// <summary>
 	/// 必殺技ゲージが最大か？
 	/// </summary>
 	/// <returns>最大(居合切りが使える) / false:まだ溜まっていない</returns>
@@ -152,10 +161,16 @@ public:
 	float GetGaugeRate()const;
 
 	/// <summary>
-	/// 居合切り中か?
+	/// 居合の大技を出しているか？
 	/// </summary>
-	/// <returns>true:居合切りの判定が出ている / false:出ていない</returns>
+	/// <returns>true:大技の判定が出ている / false:出ていない</returns>
 	bool IsIaiActive()const;
+
+	/// <summary>
+	/// 居合の見切りの受付中か？(この間にボスの攻撃が当たると、見切り成功)
+	/// </summary>
+	/// <returns>true:受付中 / false:受付中ではない</returns>
+	bool IsIaiCounterWindow()const;
 
 	/// <summary>
 	/// 居合切りの当たり判定の円を返す(プレイヤーの前方に出る)

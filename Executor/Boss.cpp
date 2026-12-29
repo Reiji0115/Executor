@@ -17,6 +17,8 @@ constexpr float attack_start_distance = 150.0f;//プレイヤーとの距離が�
 constexpr int spear_windup_frame = 60;//槍の予告を出す時間(避けるための猶予)
 constexpr int spear_attack_frame = 15;//槍が出ている時間
 constexpr float spear_radius = 60.0f;//槍の当たり判定の半径(中心が地面なので、地面から60だけ上に出る)
+constexpr int boss_max_hp = 100;//ボスの最大HP
+constexpr int dead_frame = 90;//倒されてから、ゲームクリアに進むまでの時間(1.5秒)
 
 void Boss::WaitUpdate(Input&)
 {
@@ -94,6 +96,15 @@ void Boss::SpearAttackUpdate(Input& input)
 	frame_ = recover_frame;
 }
 
+void Boss::DeadUpdate(Input& input)
+{
+	//倒れる演出の時間を数えるだけ(0になったら止める)
+	if (frame_ > 0)
+	{
+		--frame_;
+	}
+}
+
 void Boss::FacePlayer()
 {
 	//プレイヤーがもう消えていたら、何もしない
@@ -146,6 +157,7 @@ void Boss::Init()
 	posX_ = static_cast<float>(wsize.w) * boss_start_x_rate;
 	posY_ = static_cast<float>(wsize.h) - boss_half_size;//床の上に立たせる
 	facingDir_ = -1;//プレイヤーがいる左を向く
+	hp_ = boss_max_hp;//HPを満タンにする
 	update_ = &Boss::WaitUpdate;
 	frame_ = wait_frame;
 }
@@ -161,6 +173,20 @@ void Boss::Update(Input& input)
 
 void Boss::Draw()
 {
+	//倒されたら、灰色で点滅させる(あとで倒れるアニメーションに差し替える)
+	if (IsDead())
+	{
+		if ((frame_ / 4) % 2 == 0)
+		{
+			DrawBox(static_cast<int>(posX_ - boss_half_size),
+				static_cast<int>(posY_ - boss_half_size),
+				static_cast<int>(posX_ + boss_half_size),
+				static_cast<int>(posY_ + boss_half_size),
+				GetColor(120, 120, 120), true);
+		}
+		return;//倒れているときは、攻撃の予告などは描かない
+	}
+
 	//予備動作中は本体の色を変える(斬り:黄色 / 槍:オレンジ)
 	unsigned int bodyColor = GetColor(150, 0, 200);
 	if (update_ == &Boss::WindupUpdate) {
@@ -233,4 +259,32 @@ void Boss::OnAttackBlocked()
 {
 	update_ = &Boss::RecoverUpdate;
 	frame_ = recover_frame;
+}
+
+void Boss::OnDamaged(int damage)
+{
+	//もう倒れていたら、それ以上ダメージは受けない
+	if (IsDead())
+	{
+		return;
+	}
+	hp_ -= damage;
+	//HPが0以下になったら、倒れる状態へ
+	if (hp_ <= 0)
+	{
+		hp_ = 0;
+		update_ = &Boss::DeadUpdate;
+		frame_ = dead_frame;
+	}
+}
+
+bool Boss::IsDead() const
+{
+	return update_ == &Boss::DeadUpdate;
+}
+
+bool Boss::IsDeadEnd() const
+{
+	//倒されていて、演出の時間も終わった
+	return IsDead() && frame_ <= 0;
 }

@@ -21,6 +21,7 @@ constexpr int just_guard_gauge = 25;//ジャストガード1回で増えるゲ�
 constexpr int iai_frame = 10;//居合切りの判定が出ている時間
 constexpr float iai_radius = 70.0f;//居合切りの当たり判定の半径
 constexpr float iai_offset = 70.0f;//プレイヤー中心から前方へずらす距離
+constexpr int iai_slash_frame = 24;//居合の大技の判定が出ている時間
 constexpr int sprite_size = 64;//スプライトの1コマの幅と高さ(px)
 constexpr int sprite_feet_margin = 12;//スプライトの1コマの、足元より下の隙間(px)
 constexpr int idle_frame_num = 6;//待機アニメーションのコマ数
@@ -141,6 +142,19 @@ void Player::IaiUpdate(Input& input)
 		return;
 	}
 	//時間が終わったら通常状態へ戻る(ここに来た=ボスに当たらなかった=失敗)
+	update_ = &Player::NormalUpdate;
+}
+
+void Player::IaiSlashUpdate(Input& input)
+{
+	//動けないが、重力や床の処理は必要なのでMoveは呼ぶ
+	Move(input, 0.0f);
+
+	//大技を出している時間が残っている間は、この状態のまま
+	if (--frame_ > 0)
+	{
+		return;
+	}
 	update_ = &Player::NormalUpdate;
 }
 
@@ -565,7 +579,7 @@ void Player::Draw()
 
 	//居合:構え中は届く範囲を枠線で、抜刀中は塗りつぶしで見せる
 	const Circle iaiCollision = GetIaiCollision();
-	if (update_ == &Player::IaiStanceUpdate)
+	if (update_ == &Player::IaiStanceUpdate || IsIaiCounterWindow())
 	{
 		DrawCircle(
 			static_cast<int>(iaiCollision.x),
@@ -644,6 +658,13 @@ void Player::OnGuardBroken()
 	frame_ = guard_break_frame;
 }
 
+void Player::OniaiCounter()
+{
+	//見切りに成功したので、大技を出す
+	update_ = &Player::IaiSlashUpdate;
+	frame_ = iai_slash_frame;
+}
+
 bool Player::IsGaugeMax() const
 {
 	return gauge_ >= gauge_max;
@@ -656,8 +677,15 @@ float Player::GetGaugeRate() const
 
 bool Player::IsIaiActive() const
 {
+	//大技を出している間だけ、ボスにダメージを与える判定が出ている
+	return update_ == &Player::IaiSlashUpdate;
+}
+
+bool Player::IsIaiCounterWindow() const
+{
 	return update_ == &Player::IaiUpdate;
 }
+
 
 Circle Player::GetIaiCollision() const
 {

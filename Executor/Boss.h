@@ -18,6 +18,7 @@ private:
 	int facingDir_ = -1;//ボスが向いている方向(右が1、左が-1)
 	int frame_ = 0;//状態ごとのフレームカウンタ
 	std::weak_ptr<Player>player_;//向きを決めるために見るプレイヤー(持ち主ではないのでweak_ptr)
+	int hp_ = 0;//ボスの体力(0になったら倒れる)
 	float spearX_ = 0.0f;//槍が出るX座標(予告を出した瞬間のプレイヤーの位置)
 
 	//「Bossのメンバ関数で、引数がInput&、戻り値がvoid」の関数を指すポインタの型
@@ -58,6 +59,11 @@ private:
 	/// 槍の攻撃中(地面から槍が出ている。パリィ・ガード不可)
 	/// </summary>
 	void SpearAttackUpdate(Input& input);
+
+	/// <summary>
+	/// 倒された(倒れる演出をしている。何もしない)
+	/// </summary>
+	void DeadUpdate(Input& input);
 
 	/// <summary>
 	/// プレイヤーがいる方向を向く
@@ -116,5 +122,23 @@ public:
 	/// 攻撃を終わらせて硬直状態にする(1回の攻撃で何度も判定されないように)
 	/// </summary>
 	void OnAttackBlocked();
+
+	/// <summary>
+	/// ダメージを受けた時に呼ぶ(HPが0になったら倒れる)
+	/// </summary>
+	/// <param name="damage">受けるダメージ</param>
+	void OnDamaged(int damage);
+
+	/// <summary>
+	/// 倒されたか？
+	/// </summary>
+	/// <returns>true::倒された(倒されている途中も含む) / false:まだ生きている</returns>
+	bool IsDead()const;
+
+	/// <summary>
+	/// 倒された演出が終わったか？(ゲームクリアに進んでいいか)
+	/// </summary>
+	/// <returns>true:演出が終わった / false:まだ途中、または生きている</returns>
+	bool IsDeadEnd()const;
 };
 

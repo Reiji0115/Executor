@@ -39,6 +39,11 @@ void GameScene::Update(Input& input)
 		return;//ChangeSceneの後は自分が消えているので、すぐにreturnする
 	}
 
+	//ヒットストップ中は時間を止める(何も更新しない。描画は続くので、画面が止まって見える)
+	if (hitStopFrame_ > 0) {
+		--hitStopFrame_;
+		return;
+	}
 	++frame_;
 	player_->Update(input);
 	boss_->Update(input);
@@ -49,18 +54,31 @@ void GameScene::Update(Input& input)
 		}
 	}
 
-	//ここから下は、ボスの攻撃判定が出ている時だけ処理する
-	if(!boss_->IsAttacking()) {
-		return;
-	}
-	//居合切りが、ボスの攻撃に合わせて体に当たったら、ボスを倒してゲームクリア(弾きや被弾より先に調べる)
-	if (player_->IsIaiActive() && Collision::IsCircleHit(player_->GetIaiCollision(), boss_->GetHitCollision())) {
-		controller_.ChangeScene(std::make_shared<GameClearScene>
-			(controller_));
+	//ボスを倒して、倒れる演出が終わったらゲームクリア
+	if (boss_->IsDeadEnd()) {
+		controller_.ChangeScene(std::make_shared<GameClearScene>(controller_));
 		return;//ChangeSceneの後は自分が消えているので、すぐにreturnする
 	}
 
+	//居合の大技がボスの体に当たったら、大ダメージを与えて、ヒットストップをかける
+	if (player_->IsIaiActive() && !boss_->IsDead() && Collision::IsCircleHit(player_->GetIaiCollision(), boss_->GetHitCollision())) {
+		boss_->OnDamaged(iai_slash_damage);
+		hitStopFrame_ = hit_stop_frame;
+		return;
+	}
+
+	//ここから下は、ボスの攻撃判定が出ている時だけ処理する
+	if (!boss_->IsAttacking()) {
+		return;
+	}
 	const Circle attack = boss_->GetAttackCollision();
+
+	//見切りの受付中に、ボスの攻撃が体に当たったら、見切り成功(弾きや被弾より先に調べる)
+	if (player_->IsIaiCounterWindow() && Collision::IsCircleHit(player_->GetHitCollision(), attack)) {
+		player_->OnIaiCounter();//大技を出す
+		boss_->OnAttackBlocked();//ボスの攻撃は無効になって、硬直する
+		return;
+	}
 
 	//弾ける攻撃で、弾き判定に当たっていれば、ガード成功(体より先に調べる)
 	if (boss_->IsParryableAttack() && Collision::IsCircleHit(player_->GetParryCollision(), attack)) {

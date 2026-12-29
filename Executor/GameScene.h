@@ -24,6 +24,7 @@ private:
 	GuardResult guardResult_ = GuardResult::none;//直前のガード結果
 
 	int guardResultFrame_ = 0;//ガード結果表示の残りフレーム数
+	int hitStopFrame_ = 0;//ヒットストップの残りフレーム数(0より大きい間は時間が止まる)
 public:
 	GameScene(SceneController& controller);
 	~GameScene();
