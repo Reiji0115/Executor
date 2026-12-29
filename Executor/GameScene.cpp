@@ -13,6 +13,8 @@ constexpr int gauge_x = 100;//ゲージの左上のX座標
 constexpr int gauge_y = 100;//ゲージの左上のY座標
 constexpr int gauge_width = 400;//ゲージの幅(最大までたまった時の長さ)
 constexpr int gauge_height = 24;//ゲージの高さ
+constexpr int hit_stop_frame = 20;//居合の大技が当たった時に、時間が止まる長さ(約0.3秒)
+constexpr int iai_slash_damage = 100;//居合の大技のダメージ(ボスの最大HPと同じなので一撃で倒せる)
 
 
 GameScene::GameScene(SceneController& controller) :

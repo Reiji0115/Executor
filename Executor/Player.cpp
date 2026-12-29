@@ -658,7 +658,7 @@ void Player::OnGuardBroken()
 	frame_ = guard_break_frame;
 }
 
-void Player::OniaiCounter()
+void Player::OnIaiCounter()
 {
 	//見切りに成功したので、大技を出す
 	update_ = &Player::IaiSlashUpdate;

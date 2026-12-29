@@ -146,7 +146,7 @@ public:
 	/// <summary>
 	/// 居合の見切りに成功したときに呼ぶ(大技を出す)
 	/// </summary>
-	void OniaiCounter();
+	void OnIaiCounter();
 
 	/// <summary>
 	/// 必殺技ゲージが最大か？
