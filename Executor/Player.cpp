@@ -52,7 +52,7 @@ constexpr int block_frame_num = 4;//ガード成功のコマ数
 constexpr int break_block_anim_speed = 4;//崩されたの1コマを何フレーム表示するか(7コマ×4=28フレームで、崩されている30フレームに収まる)
 constexpr int break_block_frame_num = 7;//崩されたのコマ数
 constexpr int break_block_width = 66;//崩されたの1コマの幅(ほかより2px広い)
-constexpr int out_block_anim_speed = 4;//構え解除の1コマを何フレーム表示するか
+constexpr int out_block_anim_speed = 5;//構え解除の1コマを何フレーム表示するか
 constexpr int out_block_frame_num = 2;//構え解除のコマ数
 
 void Player::NormalUpdate(Input& input)
