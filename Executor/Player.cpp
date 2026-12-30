@@ -55,6 +55,16 @@ constexpr int break_block_frame_num = 7;//崩されたのコマ数
 constexpr int break_block_width = 66;//崩されたの1コマの幅(ほかより2px広い)
 constexpr int out_block_anim_speed = 5;//構え解除の1コマを何フレーム表示するか
 constexpr int out_block_frame_num = 2;//構え解除のコマ数
+constexpr int light_cut_width = 128;//居合のアニメーションの1コマの幅
+constexpr int light_cut_height = 96;//居合のアニメーションの1コマの高さ
+constexpr int light_cut_feet_margin = 30;//居合のアニメーションの、足元より下のすき間
+constexpr int light_cut_body_offset_x = 8;//居合のアニメーションで、体の真ん中が画像の真ん中から右にずれている量(72-64)
+constexpr int to_light_cut_anim_speed = 2;//居合の構え始めの1コマを何フレーム表示するか
+constexpr int to_light_cut_frame_num = 10;//居合の構え始めのコマ数
+constexpr int light_cut_charging_anim_speed = 4;//居合の構えのループの1コマを何フレーム表示するか
+constexpr int light_cut_charging_frame_num = 8;//居合の構えのループのコマ数
+constexpr int light_cut_anim_speed = 3;//居合切りの1コマを何フレーム表示するか
+constexpr int light_cut_frame_num = 10;//居合切りのコマ数
 
 void Player::NormalUpdate(Input& input)
 {
@@ -277,6 +287,9 @@ void Player::Init()
 	LoadDivGraph("sozai/image/player/block.png", block_frame_num, block_frame_num, 1, sprite_size, sprite_size, blockHandles_);
 	LoadDivGraph("sozai/image/player/break_block.png", break_block_frame_num, break_block_frame_num, 1, break_block_width, sprite_size, breakBlockHandles_);
 	LoadDivGraph("sozai/image/player/out_block.png", out_block_frame_num, out_block_frame_num, 1, sprite_size, sprite_size, outBlockHandles_);
+	LoadDivGraph("sozai/image/player/to_light_cut.png", to_light_cut_frame_num, to_light_cut_frame_num, 1, light_cut_width, light_cut_height, toLightCutHandles_);
+	LoadDivGraph("sozai/image/player/light_cut_charging.png", light_cut_charging_frame_num, light_cut_charging_frame_num, 1, light_cut_width, light_cut_height, lightCutChargingHandles_);
+	LoadDivGraph("sozai/image/player/light_cut.png", light_cut_frame_num, light_cut_frame_num, 1, light_cut_width, light_cut_height, lightCutHandles_);
 }
 
 void Player::End()
@@ -302,6 +315,30 @@ void Player::Update(Input& input)
 	{
 		//ガードを崩されている間は、ずっと崩されるアニメーション
 		nextAnim = Anim::break_block;
+	}
+	else if (update_ == &Player::IaiStanceUpdate)
+	{
+		//居合の構え始め → 最後まで再生したら、構えのループへ
+		switch (anim_) {
+		case Anim::to_light_cut:
+			if (IsAnimEnd(to_light_cut_frame_num, to_light_cut_anim_speed))
+			{
+				nextAnim = Anim::light_cut_charging;
+			}
+			break;
+		case Anim::light_cut_charging:
+			//構えのループ → そのまま
+			break;
+		default:
+			//それ以外(構え始めた瞬間) → 構え始めへ
+			nextAnim = Anim::to_light_cut;
+			break;
+		}
+	}
+	else if (IsIaiCounterWindow() || IsIaiActive())
+	{
+		//抜刀(見切りの受付)から大技まで、居合切りを続けて再生する(途中で最初に戻さない)
+		nextAnim = Anim::light_cut;
 	}
 	else if(IsJustGuarding() || IsGuarding())
 	{
@@ -348,6 +385,14 @@ void Player::Update(Input& input)
 	{
 		//構え解除 → 最後まで再生したら、待機へ
 		if (IsAnimEnd(out_block_frame_num, out_block_anim_speed))
+		{
+			nextAnim = Anim::idle;
+		}
+	}
+	else if (anim_ == Anim::light_cut)
+	{
+		//居合切りの途中は、空振りで通常状態に戻っても最後まで再生する。終わったら待機へ
+		if (IsAnimEnd(light_cut_frame_num, light_cut_anim_speed))
 		{
 			nextAnim = Anim::idle;
 		}
@@ -498,6 +543,9 @@ void Player::Draw()
 		//今のアニメーションに合わせて、描く画像を選ぶ
 		int handle = idleHandles_[0];
 		bool isReverse = facingDir_ == -1;//基本は「左を向いていたら反転」
+		int frameHeight = sprite_size;//1コマの高さ(大きさが違うアニメーションの時は、switchの中で変える)
+		int feetMargin = sprite_feet_margin;//1コマの、足元より下の隙間
+		int bodyOffsetX = 0;//体の真ん中が、画像の真ん中から右にずれている量(px)
 		switch (anim_) {
 		case Anim::idle:
 			handle = idleHandles_[(animFrame_ / idle_anim_speed) % idle_frame_num];
@@ -544,11 +592,37 @@ void Player::Draw()
 		case Anim::out_block:
 			handle = outBlockHandles_[(std::min)(animFrame_ / out_block_anim_speed, out_block_frame_num - 1)];
 			break;
+		case Anim::to_light_cut:
+			handle = toLightCutHandles_[(std::min)(animFrame_ / to_light_cut_anim_speed, to_light_cut_frame_num - 1)];
+			frameHeight = light_cut_height;
+			feetMargin = light_cut_feet_margin;
+			bodyOffsetX = light_cut_body_offset_x;
+			break;
+		case Anim::light_cut_charging:
+			handle = lightCutChargingHandles_[(animFrame_ / light_cut_charging_anim_speed) % light_cut_charging_frame_num];
+			frameHeight = light_cut_height;
+			feetMargin = light_cut_feet_margin;
+			bodyOffsetX = light_cut_body_offset_x;
+			break;
+		case Anim::light_cut:
+			handle = lightCutHandles_[(std::min)(animFrame_ / light_cut_anim_speed, light_cut_frame_num - 1)];
+			frameHeight = light_cut_height;
+			feetMargin = light_cut_feet_margin;
+			bodyOffsetX = light_cut_body_offset_x;
+			break;
+		}
+
+		//足元を床に合わせる(アニメーションごとの高さと足元のすき間で計算する)
+		const float feetY = posY_ + player_half_size;//画面での足元のY
+		const float centerToFeet = ((frameHeight - feetMargin) - frameHeight / 2) * draw_scale;//画面での、画像の真ん中から足元までの距離
+		const float centerY = feetY - centerToFeet;//画像の真ん中のY(足元から上なので引く)
+		//体が画像の真ん中からずれている分だけ、画像を逆にずらして描く(左向きのときは反転するので、ずらす向きも逆になる)
+		const float centerX = posX_ - bodyOffsetX * draw_scale * facingDir_;
 		}
 
 		// プレイヤーの画像を描画
 		DrawRotaGraph(
-			static_cast<int>(posX_),
+			static_cast<int>(centerX),
 			static_cast<int>(centerY),
 			draw_scale,
 			0.0,

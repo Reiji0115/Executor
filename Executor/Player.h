@@ -27,6 +27,9 @@ private:
 		block,//ガード成功
 		break_block,//ガードを崩された
 		out_block,//構え解除
+		to_light_cut,//居合の構え始め
+		light_cut_charging,//居合の構え(チャージ)のループ
+		light_cut,//居合切り
 	};
 
 	float posX_ = 0.0f;//プレイヤーのX座標
@@ -48,6 +51,9 @@ private:
 	int blockHandles_[4] = {};//ガード成功アニメーションの画像ハンドル(4コマ分)
 	int breakBlockHandles_[7] = {};//ガードを崩されたアニメーションの画像ハンドル(7コマ分)
 	int outBlockHandles_[2] = {};//構え解除アニメーションの画像ハンドル(2コマ分)
+	int toLightCutHandles_[10] = {};//居合の構え始めアニメーションの画像ハンドル(10コマ分)
+	int lightCutChargingHandles_[8] = {};//居合の構えのループアニメーションの画像ハンドル(8コマ分)
+	int lightCutHandles_[10] = {};//居合切りアニメーションの画像ハンドル(10コマ分)
 	bool isGround_ = false;//床に立っているか
 	int frame_ = 0;//状態ごとのフレームカウンタ
 	int gauge_ = 0;//必殺技ゲージ(0~gauge_max)
