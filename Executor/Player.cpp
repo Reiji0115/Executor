@@ -22,6 +22,7 @@ constexpr int iai_frame = 10;//居合切りの判定が出ている時間
 constexpr float iai_radius = 70.0f;//居合切りの当たり判定の半径
 constexpr float iai_offset = 70.0f;//プレイヤー中心から前方へずらす距離
 constexpr int iai_slash_frame = 24;//居合の大技の判定が出ている時間
+constexpr float iai_dash_speed = 50.0f;//居合切りを放った瞬間の、前に飛び出す速さ(だんだん遅くなって止まる)
 constexpr int sprite_size = 64;//スプライトの1コマの幅と高さ(px)
 constexpr int sprite_feet_margin = 12;//スプライトの1コマの、足元より下の隙間(px)
 constexpr int idle_frame_num = 6;//待機アニメーションのコマ数
@@ -59,11 +60,11 @@ constexpr int light_cut_width = 128;//居合のアニメーションの1コマ�
 constexpr int light_cut_height = 96;//居合のアニメーションの1コマの高さ
 constexpr int light_cut_feet_margin = 30;//居合のアニメーションの、足元より下のすき間
 constexpr int light_cut_body_offset_x = 8;//居合のアニメーションで、体の真ん中が画像の真ん中から右にずれている量(72-64)
-constexpr int to_light_cut_anim_speed = 2;//居合の構え始めの1コマを何フレーム表示するか
+constexpr int to_light_cut_anim_speed = 6;//居合の構え始めの1コマを何フレーム表示するか
 constexpr int to_light_cut_frame_num = 10;//居合の構え始めのコマ数
-constexpr int light_cut_charging_anim_speed = 4;//居合の構えのループの1コマを何フレーム表示するか
+constexpr int light_cut_charging_anim_speed = 6;//居合の構えのループの1コマを何フレーム表示するか
 constexpr int light_cut_charging_frame_num = 8;//居合の構えのループのコマ数
-constexpr int light_cut_anim_speed = 3;//居合切りの1コマを何フレーム表示するか
+constexpr int light_cut_anim_speed = 4;//居合切りの1コマを何フレーム表示するか
 constexpr int light_cut_frame_num = 10;//居合切りのコマ数
 
 void Player::NormalUpdate(Input& input)
@@ -137,6 +138,7 @@ void Player::IaiStanceUpdate(Input& input)
 	{
 		update_ = &Player::IaiUpdate;
 		frame_ = iai_frame;
+		velX_ = iai_dash_speed * facingDir_;//向いている方向に、一気に飛び出す
 		gauge_ = 0;
 	}
 }
