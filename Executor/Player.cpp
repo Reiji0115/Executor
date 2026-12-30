@@ -535,11 +535,6 @@ void Player::Draw()
 			GetColor(255, 0, 0),
 			TRUE);
 	}
-	else
-	{
-		const float feetY = posY_ + player_half_size;//画面での足元のY
-		const float centerToFeet = ((sprite_size - sprite_feet_margin) - sprite_size / 2) * draw_scale;//画面での、画面の真ん中から足元までの距離
-		const float centerY = feetY - centerToFeet;//画像の真ん中のY(足元から上なので引く)
 		//今のアニメーションに合わせて、描く画像を選ぶ
 		int handle = idleHandles_[0];
 		bool isReverse = facingDir_ == -1;//基本は「左を向いていたら反転」
@@ -618,7 +613,6 @@ void Player::Draw()
 		const float centerY = feetY - centerToFeet;//画像の真ん中のY(足元から上なので引く)
 		//体が画像の真ん中からずれている分だけ、画像を逆にずらして描く(左向きのときは反転するので、ずらす向きも逆になる)
 		const float centerX = posX_ - bodyOffsetX * draw_scale * facingDir_;
-		}
 
 		// プレイヤーの画像を描画
 		DrawRotaGraph(
