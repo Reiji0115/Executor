@@ -535,6 +535,8 @@ void Player::Draw()
 			GetColor(255, 0, 0),
 			TRUE);
 	}
+	else
+	{
 		//今のアニメーションに合わせて、描く画像を選ぶ
 		int handle = idleHandles_[0];
 		bool isReverse = facingDir_ == -1;//基本は「左を向いていたら反転」
@@ -624,7 +626,7 @@ void Player::Draw()
 			TRUE,
 			isReverse
 		);
-	}
+}
 
 	//弾き判定の表示色を状態ごとに変える
 	unsigned int parryColor = GetColor(100, 100, 100); // 通常状態の色:灰色
