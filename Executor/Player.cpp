@@ -296,6 +296,24 @@ void Player::Init()
 
 void Player::End()
 {
+		//Initで読み込んだ画像を全部片付ける(片付けないと、遊ぶたびにメモリに溜まっていく)
+		for (int handle : idleHandles_) { DeleteGraph(handle); }
+		for (int handle : runHandles_) { DeleteGraph(handle); }
+		for (int handle : toRunHandles_) { DeleteGraph(handle); }
+		for (int handle : breakRunHandles_) { DeleteGraph(handle); }
+		for (int handle : turnHandles_) { DeleteGraph(handle); }
+		for (int handle : jumpUpHandles_) { DeleteGraph(handle); }
+		for (int handle : fallStartHandles_) { DeleteGraph(handle); }
+		for (int handle : jumpFallHandles_) { DeleteGraph(handle); }
+		for (int handle : landHandles_) { DeleteGraph(handle); }
+		for (int handle : toBlockHandles_) { DeleteGraph(handle); }
+		for (int handle : blockingHandles_) { DeleteGraph(handle); }
+		for (int handle : blockHandles_) { DeleteGraph(handle); }
+		for (int handle : breakBlockHandles_) { DeleteGraph(handle); }
+		for (int handle : outBlockHandles_) { DeleteGraph(handle); }
+		for (int handle : toLightCutHandles_) { DeleteGraph(handle); }
+		for (int handle : lightCutChargingHandles_) { DeleteGraph(handle); }
+		for (int handle : lightCutHandles_) { DeleteGraph(handle); }
 }
 
 void Player::Update(Input& input)
