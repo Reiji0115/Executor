@@ -63,7 +63,7 @@ void GameScene::Update(Input& input)
 	}
 
 	//居合の大技がボスの体に当たったら、大ダメージを与えて、ヒットストップをかける
-	if (player_->IsIaiActive() && !boss_->IsDead() && Collision::IsCircleHit(player_->GetIaiCollision(), boss_->GetHitCollision())) {
+	if (player_->IsIaiActive() && !boss_->IsDead() && Collision::IsCircleRectangleHit(player_->GetIaiCollision(), boss_->GetHitCollision())) {
 		boss_->OnDamaged(iai_slash_damage);
 		hitStopFrame_ = hit_stop_frame;
 		return;
@@ -73,17 +73,17 @@ void GameScene::Update(Input& input)
 	if (!boss_->IsAttacking()) {
 		return;
 	}
-	const Circle attack = boss_->GetAttackCollision();
+	const CollisionRectangle attack = boss_->GetAttackCollision();
 
 	//見切りの受付中に、ボスの攻撃が体に当たったら、見切り成功(弾きや被弾より先に調べる)
-	if (player_->IsIaiCounterWindow() && Collision::IsCircleHit(player_->GetHitCollision(), attack)) {
+	if (player_->IsIaiCounterWindow() && Collision::IsCircleRectangleHit(player_->GetHitCollision(), attack)) {
 		player_->OnIaiCounter();//大技を出す
 		boss_->OnAttackBlocked();//ボスの攻撃は無効になって、硬直する
 		return;
 	}
 
 	//弾ける攻撃で、弾き判定に当たっていれば、ガード成功(体より先に調べる)
-	if (boss_->IsParryableAttack() && Collision::IsCircleHit(player_->GetParryCollision(), attack)) {
+	if (boss_->IsParryableAttack() && Collision::IsCircleRectangleHit(player_->GetParryCollision(), attack)) {
 		if (player_->IsJustGuarding()) {
 			guardResult_ = GuardResult::just;
 			guardResultFrame_ = guard_result_frame;
@@ -100,7 +100,7 @@ void GameScene::Update(Input& input)
 		}
 	}
 	//弾けずに体に当たったら、即ゲームオーバー
-	if (Collision::IsCircleHit(player_->GetHitCollision(), attack)) {
+	if (Collision::IsCircleRectangleHit(player_->GetHitCollision(), attack)) {
 		controller_.ChangeScene(std::make_shared<GameOverScene>(controller_));
 		return;//ChangeSceneの後は自分が消えているので、すぐにreturnする
 	}
